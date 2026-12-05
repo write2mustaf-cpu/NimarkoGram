@@ -50,8 +50,11 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         items.add(UItem.asButton(1, R.drawable.msg_admins_solar, LocaleController.getString(R.string.NM_ADMIN_Administrators)));
         items.add(UItem.asButton(2, R.drawable.msg_user_remove_solar, LocaleController.getString(R.string.NM_ADMIN_Banned)));
         items.add(UItem.asButton(6, R.drawable.msg_groups_solar, LocaleController.getString(R.string.NM_ADMIN_Members)));
-        items.add(UItem.asButton(3, R.drawable.msg_log_solar, LocaleController.getString(R.string.NM_ADMIN_Log)));
-        items.add(UItem.asButton(4, R.drawable.msg_link_2_solar, LocaleController.getString(R.string.NM_ADMIN_Links)));
+        final boolean channel = chat != null && ChatObject.isChannel(chat);
+        if (channel) {
+            items.add(UItem.asButton(3, R.drawable.msg_log_solar, LocaleController.getString(R.string.NM_ADMIN_Log)));
+            items.add(UItem.asButton(4, R.drawable.msg_link_2_solar, LocaleController.getString(R.string.NM_ADMIN_Links)));
+        }
         items.add(UItem.asButton(5, R.drawable.msg_settings_solar, LocaleController.getString(R.string.NM_ADMIN_Permissions)));
         final TLRPC.ChatFull info = getMessagesController().getChatFull(chatId);
         if (info != null && info.can_view_stats) {
@@ -105,14 +108,18 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
             }
             case 3: {
                 TLRPC.Chat chat = getMessagesController().getChat(chatId);
-                if (chat != null) {
+                if (chat != null && ChatObject.isChannel(chat)) {
                     presentFragment(new ChannelAdminLogActivity(chat));
                 }
                 return;
             }
-            case 4:
-                presentFragment(new ManageLinksActivity(Math.abs(chatId), 0, 0));
+            case 4: {
+                TLRPC.Chat chat = getMessagesController().getChat(chatId);
+                if (chat != null && ChatObject.isChannel(chat)) {
+                    presentFragment(new ManageLinksActivity(Math.abs(chatId), 0, 0));
+                }
                 return;
+            }
             case 5: {
                 Bundle args = new Bundle();
                 args.putLong("chat_id", chatId);
@@ -193,9 +200,17 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
     }
 
     private void copyInviteLink() {
+        TLRPC.InputPeer peer = getMessagesController().getInputPeer(chatId);
+        if (peer == null) {
+            Toast.makeText(getParentActivity(), R.string.NM_ADMIN_InviteFailed, Toast.LENGTH_SHORT).show();
+            return;
+        }
         TLRPC.TL_messages_exportChatInvite req = new TLRPC.TL_messages_exportChatInvite();
-        req.peer = getMessagesController().getInputPeer(chatId);
+        req.peer = peer;
         getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (getParentActivity() == null) {
+                return;
+            }
             if (response instanceof TLRPC.TL_chatInviteExported) {
                 String link = ((TLRPC.TL_chatInviteExported) response).link;
                 if (!TextUtils.isEmpty(link)) {
