@@ -48,6 +48,7 @@ import org.telegram.ui.Cells.TextCheckCell2;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
+import app.nimarkogram.messenger.preferences.advanced.AdvancedPrefs;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -1287,6 +1288,15 @@ public class DeleteMessagesBottomSheet extends BottomSheetWithRecyclerListView {
             }, () -> {
                 proceed(false);
             });
+            return;
+        }
+        if (ask && AdvancedPrefs.get("admin_confirm_delete", true)
+                && (report.selectedCount > 0 || deleteAll.selectedCount > 0
+                || deleteAllReactions.selectedCount > 0 || banOrRestrict.selectedCount > 0)) {
+            AlertsCreator.showSimpleConfirmAlert(getContext(), resourcesProvider,
+                    getString(R.string.NM_ADV_AdminConfirmDelete),
+                    getString(R.string.NM_ADMIN_ConfirmDeleteMessage),
+                    getString(R.string.Delete), true, () -> proceed(false));
             return;
         }
         deleteConfirmed = true;

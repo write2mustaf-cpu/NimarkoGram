@@ -2,6 +2,7 @@
 
 package app.nimarkogram.messenger.preferences.advanced;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -60,6 +61,9 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         if (info != null && info.can_view_stats) {
             items.add(UItem.asButton(7, R.drawable.msg_stats_solar, LocaleController.getString(R.string.NM_ADMIN_Statistics)));
         }
+        items.add(UItem.asButton(14, R.drawable.msg_info_solar, LocaleController.getString(R.string.NM_ADMIN_CopyInfo)));
+        items.add(UItem.asButton(15, R.drawable.msg_share_solar, LocaleController.getString(R.string.NM_ADMIN_ShareChat)));
+        items.add(UItem.asButton(16, R.drawable.msg_message_solar, LocaleController.getString(R.string.NM_ADMIN_OpenChat)));
         items.add(UItem.asButton(8, R.drawable.msg_copy_solar, LocaleController.getString(R.string.NM_ADMIN_CopyId)));
         if (chat != null && !TextUtils.isEmpty(chat.username)) {
             items.add(UItem.asButton(9, R.drawable.msg_link_2_solar, LocaleController.getString(R.string.NM_ADMIN_CopyLink)));
@@ -179,6 +183,16 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
             case 13:
                 copyInviteLink();
                 return;
+            case 14:
+                AndroidUtilities.addToClipboard(buildChatInfo());
+                Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+                return;
+            case 15:
+                shareChatInfo();
+                return;
+            case 16:
+                presentFragment(ChatActivity.of(chatId));
+                return;
             case -100:
                 for (AdvancedSettings.Option option : options) {
                     option.set(option.defaultValue);
@@ -197,6 +211,44 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         option.set(value);
         item.checked = value;
         SettingsHelper.updateCheckState(view, value);
+    }
+
+    private String buildChatInfo() {
+        TLRPC.Chat chat = getMessagesController().getChat(chatId);
+        String title = chat != null && !TextUtils.isEmpty(chat.title) ? chat.title : String.valueOf(chatId);
+        int members = 0;
+        if (chat != null) {
+            members = chat.participants_count;
+        }
+        TLRPC.ChatFull info = getMessagesController().getChatFull(chatId);
+        if (info != null && info.participants_count > 0) {
+            members = info.participants_count;
+        }
+        String type;
+        if (chat != null && ChatObject.isChannel(chat)) {
+            type = LocaleController.getString(chat.megagroup ? R.string.NM_ADMIN_TypeSupergroup : R.string.NM_ADMIN_TypeChannel);
+        } else {
+            type = LocaleController.getString(R.string.NM_ADMIN_TypeGroup);
+        }
+        StringBuilder builder = new StringBuilder(title);
+        builder.append('\n').append(LocaleController.getString(R.string.NM_ADMIN_InfoId)).append(": ").append(chatId);
+        builder.append('\n').append(LocaleController.getString(R.string.NM_ADMIN_InfoType)).append(": ").append(type);
+        builder.append('\n').append(LocaleController.getString(R.string.NM_ADMIN_InfoMembers)).append(": ").append(members);
+        if (chat != null && !TextUtils.isEmpty(chat.username)) {
+            builder.append('\n').append(LocaleController.getString(R.string.NM_ADMIN_InfoUsername)).append(": @").append(chat.username);
+        }
+        return builder.toString();
+    }
+
+    private void shareChatInfo() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType("text/plain");
+        intent.putExtra(Intent.EXTRA_SUBJECT, LocaleController.getString(R.string.NM_ADMIN_ShareSubject));
+        intent.putExtra(Intent.EXTRA_TEXT, buildChatInfo());
+        getParentActivity().startActivity(Intent.createChooser(intent, LocaleController.getString(R.string.NM_ADMIN_ShareChat)));
     }
 
     private void copyInviteLink() {
