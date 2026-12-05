@@ -95,6 +95,15 @@ public final class AdvancedSettings {
         return Collections.unmodifiableList(ALL);
     }
 
+    public static Option find(String key) {
+        for (Option option : ALL) {
+            if (option.key.equals(key)) {
+                return option;
+            }
+        }
+        return null;
+    }
+
     public static int titleRes(Section section) {
         return switch (section) {
             case ACCOUNT -> R.string.NM_ADV_SectionAccount;

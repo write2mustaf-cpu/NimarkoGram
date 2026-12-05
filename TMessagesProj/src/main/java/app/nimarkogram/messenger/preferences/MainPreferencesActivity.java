@@ -16,6 +16,7 @@ import app.nimarkogram.messenger.distribution.ClientPlugins;
 import app.nimarkogram.messenger.utils.AppRestartHelper;
 import app.nimarkogram.messenger.preferences.advanced.AdvancedSettings;
 import app.nimarkogram.messenger.preferences.advanced.AdvancedSettingsActivity;
+import app.nimarkogram.messenger.preferences.advanced.AdvancedBackupActivity;
 import app.nimarkogram.messenger.preferences.advanced.AboutPreferencesActivity;
 import app.nimarkogram.messenger.distribution.ClientRelays;
 
@@ -59,6 +60,7 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
     public static final int ID_ABOUT          = 49;
     public static final int ID_ADV_ADMIN      = 50;
     public static final int ID_ADV_RESET      = 51;
+    public static final int ID_ADV_BACKUP     = 52;
     public static final int ID_ADV_ACCOUNT    = 40;
     public static final int ID_ADV_CHATS      = 41;
     public static final int ID_ADV_PRIVACY    = 42;
@@ -185,6 +187,8 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
         arrayList.add(advancedCategory(ID_ADV_POWER, AdvancedSettings.Section.POWER, "nimarko_adv_power"));
         arrayList.add(advancedCategory(ID_ADV_LANGUAGE, AdvancedSettings.Section.LANGUAGE, "nimarko_adv_language"));
         arrayList.add(advancedCategory(ID_ADV_ADMIN, AdvancedSettings.Section.ADMIN, "nimarko_adv_admin"));
+        arrayList.add(category(ID_ADV_BACKUP, IconBackgroundColors.CYAN,
+                R.drawable.msg_copy_solar, R.string.NM_ADV_BackupTitle, R.string.NM_ADV_BackupSummary, "nimarko_adv_backup"));
         arrayList.add(category(ID_ADV_RESET, IconBackgroundColors.RED,
                 R.drawable.msg_retry_solar, R.string.NM_ADV_ResetAll, R.string.NM_ADV_ResetAll_Desc, "nimarko_adv_reset"));
         arrayList.add(UItem.asShadow(null));
@@ -521,6 +525,9 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
                 break;
             case ID_ADV_ADMIN:
                 presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.ADMIN));
+                break;
+            case ID_ADV_BACKUP:
+                presentFragment(new AdvancedBackupActivity());
                 break;
             case ID_ADV_RESET:
                 showResetAllDialog();

@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="NM_ADV_Title">Advanced settings</string>
+    <string name="NM_ADV_BackupTitle">Advanced settings backup</string>
+    <string name="NM_ADV_BackupSummary">Export or restore every advanced switch</string>
+    <string name="NM_ADV_BackupDesc">Copy all advanced switches as JSON, then restore them on this or another device. Only the advanced settings are included.</string>
+    <string name="NM_ADV_BackupExport">Copy settings to clipboard</string>
+    <string name="NM_ADV_BackupImport">Restore settings from clipboard</string>
+    <string name="NM_ADV_BackupImportConfirm">This replaces every advanced switch with the values in the clipboard. Continue?</string>
+    <string name="NM_ADV_BackupReset">Reset advanced settings</string>
+    <string name="NM_ADV_BackupExported">Advanced settings copied</string>
+    <string name="NM_ADV_BackupImported">Restored %1$d settings</string>
+    <string name="NM_ADV_BackupImportFailed">Could not read valid advanced settings from the clipboard</string>
+    <string name="NM_ADV_BackupEmpty">The clipboard is empty</string>
+    <string name="NM_ADV_BackupFailed">Could not export the advanced settings</string>
     <string name="NM_ADV_SectionAccount">Account</string>
     <string name="NM_ADV_SectionChats">Chats</string>
     <string name="NM_ADV_SectionPrivacy">Privacy and security</string>
