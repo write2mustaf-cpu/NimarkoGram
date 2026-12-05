@@ -1039,6 +1039,17 @@ public final class AppConfig {
     public static boolean isSpringAnimationEnabled() { return springAnimation == SPRING_SPRING; }
     public static boolean isMaterialAnimationEnabled() { return springAnimation == SPRING_MATERIAL; }
 
+    public static boolean richCardsEnabled() {
+        return getPreferences().getBoolean("chats_rich_cards", true)
+                && getPreferences().getBoolean("chats_link_preview_cards", true);
+    }
+    public static boolean richCardButtonsEnabled() {
+        return getPreferences().getBoolean("chats_card_buttons", true)
+                && getPreferences().getBoolean("chats_inline_buttons", true);
+    }
+    public static boolean richCardLogoEnabled() { return getPreferences().getBoolean("chats_card_logo", true); }
+    public static boolean richCardCompactEnabled() { return getPreferences().getBoolean("chats_card_compact", false); }
+
     public static boolean predictiveBack = getPreferences().getBoolean("predictiveBack", true);
     public static void togglePredictiveBack() { predictiveBack = !predictiveBack; getEditor().putBoolean("predictiveBack", predictiveBack).apply(); }
 

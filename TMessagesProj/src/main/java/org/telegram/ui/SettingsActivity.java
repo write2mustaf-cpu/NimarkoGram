@@ -153,6 +153,8 @@ import app.nimarkogram.messenger.notifications.InAppNotifications;
 import app.nimarkogram.messenger.utils.AppRestartHelper;
 
 import app.nimarkogram.messenger.utils.UiAnimationClock;
+import app.nimarkogram.messenger.preferences.advanced.AdvancedSettings;
+import app.nimarkogram.messenger.preferences.advanced.AdvancedSettingsActivity;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -944,6 +946,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         items.add(SettingCell.Factory.of(900, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.msg_settings_solar, getString(R.string.NimarkoGramSettings)));
+        items.add(SettingCell.Factory.of(901, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_info_filled_solar, getString(R.string.NM_ABOUT_Title), getString(R.string.NM_ABOUT_Summary)));
         items.add(UItem.asShadow(null));
 
         final boolean walletAvailable = getMessagesController().config.walletAvailable.get();
@@ -954,14 +957,23 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
         items.add(SettingCell.Factory.of(1, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));
+        items.add(SettingCell.Factory.of(1001, IconBackgroundColors.BLUE.top, IconBackgroundColors.BLUE.bottom, R.drawable.msg_settings_solar, getString(R.string.NM_ADV_Open), getString(R.string.NM_ADV_SectionAccount)));
         items.add(SettingCell.Factory.of(2, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.settings_chat, getString(R.string.SettingsChat), getString(R.string.SettingsChatInfo)));
+        items.add(SettingCell.Factory.of(1002, IconBackgroundColors.ORANGE.top, IconBackgroundColors.ORANGE.bottom, R.drawable.msg_msgbubble3_solar, getString(R.string.NM_ADV_Open), getString(R.string.NM_ADV_SectionChats)));
         items.add(SettingCell.Factory.of(3, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.settings_privacy, getString(R.string.SettingsPrivacySecurity), getString(R.string.SettingsPrivacySecurityInfo)));
+        items.add(SettingCell.Factory.of(1003, IconBackgroundColors.GREEN.top, IconBackgroundColors.GREEN.bottom, R.drawable.msg_secret_solar, getString(R.string.NM_ADV_Open), getString(R.string.NM_ADV_SectionPrivacy)));
         items.add(SettingCell.Factory.of(5, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.settings_sounds, getString(R.string.SettingsNotifications), getString(R.string.SettingsNotificationsInfo)));
+        items.add(SettingCell.Factory.of(1004, IconBackgroundColors.RED.top, IconBackgroundColors.RED.bottom, R.drawable.msg_notifications_solar, getString(R.string.NM_ADV_Open), getString(R.string.NM_ADV_SectionNotifications)));
         items.add(SettingCell.Factory.of(6, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.settings_data, getString(R.string.SettingsData), getString(R.string.SettingsDataInfo)));
+        items.add(SettingCell.Factory.of(1005, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.files_storage, getString(R.string.NM_ADV_Open), getString(R.string.NM_ADV_SectionData)));
         items.add(SettingCell.Factory.of(7, IconBackgroundColors.BLUE_ALT.top, IconBackgroundColors.BLUE_ALT.bottom, R.drawable.settings_folders, getString(R.string.SettingsFolders), getString(R.string.SettingsFoldersInfo)));
+        items.add(SettingCell.Factory.of(1006, IconBackgroundColors.BLUE_ALT.top, IconBackgroundColors.BLUE_ALT.bottom, R.drawable.msg_folder_solar, getString(R.string.NM_ADV_Open), getString(R.string.NM_ADV_SectionFolders)));
         items.add(SettingCell.Factory.of(8, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.settings_devices, getString(R.string.SettingsDevices), getString(R.string.SettingsDevicesInfo)));
+        items.add(SettingCell.Factory.of(1007, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.msg_devices_solar, getString(R.string.NM_ADV_Open), getString(R.string.NM_ADV_SectionDevices)));
         items.add(SettingCell.Factory.of(9, IconBackgroundColors.ORANGE_DEEP.top, IconBackgroundColors.ORANGE_DEEP.bottom, R.drawable.settings_power, getString(R.string.SettingsPowerSaving), getString(R.string.SettingsPowerSavingInfo)));
+        items.add(SettingCell.Factory.of(1008, IconBackgroundColors.ORANGE_DEEP.top, IconBackgroundColors.ORANGE_DEEP.bottom, R.drawable.msg_speed_solar, getString(R.string.NM_ADV_Open), getString(R.string.NM_ADV_SectionPower)));
         items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), LocaleController.getCurrentLanguageName()));
+        items.add(SettingCell.Factory.of(1009, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.msg_language_solar, getString(R.string.NM_ADV_Open), getString(R.string.NM_ADV_SectionLanguage)));
 
         items.add(UItem.asShadow(null));
 
@@ -1135,6 +1147,36 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         switch (item.id) {
             case 900:
                 presentFragment(new app.nimarkogram.messenger.preferences.MainPreferencesActivity());
+                return;
+            case 901:
+                presentFragment(new app.nimarkogram.messenger.preferences.advanced.AboutPreferencesActivity());
+                return;
+            case 1001:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.ACCOUNT));
+                return;
+            case 1002:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.CHATS));
+                return;
+            case 1003:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.PRIVACY));
+                return;
+            case 1004:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.NOTIFICATIONS));
+                return;
+            case 1005:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.DATA));
+                return;
+            case 1006:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.FOLDERS));
+                return;
+            case 1007:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.DEVICES));
+                return;
+            case 1008:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.POWER));
+                return;
+            case 1009:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.LANGUAGE));
                 return;
             case 1:
                 presentSettingFragment(new UserInfoActivity());

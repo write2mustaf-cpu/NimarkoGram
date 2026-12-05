@@ -979,7 +979,7 @@
     <string name="NM_WSB_Status_Off">Aus</string>
     <string name="NM_WSB_Status_Starting">Wird verbunden…</string>
     <string name="NM_WSB_Status_VpnSuspended">Pausiert: VPN aktiv</string>
-    <string name="NM_WSB_Subscribe_Button">\@NimarkoProject abonnieren</string>
+    <string name="NM_WSB_Subscribe_Button">\@SourceForging abonnieren</string>
     <string name="NM_WSB_Subscribe_Header">Kanalabo erforderlich</string>
     <string name="NM_WSB_Subscribe_Info">Die alternative Verbindung nutzt die Infrastruktur des Autors. Abonniere den Kanal mit mindestens einem deiner Konten, um sie weiter zu nutzen.</string>
     <string name="NM_WSB_SuspendOnVpn">Bei aktivem VPN pausieren</string>

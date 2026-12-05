@@ -1014,7 +1014,7 @@
     <string name="NM_WSB_Status_Off">बंद</string>
     <string name="NM_WSB_Status_Starting">कनेक्ट हो रहा है…</string>
     <string name="NM_WSB_Status_VpnSuspended">रुका हुआ है: VPN चालू है</string>
-    <string name="NM_WSB_Subscribe_Button">\@NimarkoProject की सदस्यता लें</string>
+    <string name="NM_WSB_Subscribe_Button">\@SourceForging की सदस्यता लें</string>
     <string name="NM_WSB_Subscribe_Header">चैनल की सदस्यता ज़रूरी है</string>
     <string name="NM_WSB_Subscribe_Info">वैकल्पिक कनेक्शन डेवलपर के इन्फ़्रास्ट्रक्चर पर चलता है। इसका इस्तेमाल जारी रखने के लिए कम-से-कम एक खाते से चैनल की सदस्यता बनाए रखें।</string>
     <string name="NM_WSB_SuspendOnVpn">VPN चालू होने पर रोकें</string>

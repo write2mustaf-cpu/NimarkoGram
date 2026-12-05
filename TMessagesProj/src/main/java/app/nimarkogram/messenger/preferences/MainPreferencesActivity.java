@@ -14,6 +14,9 @@ import android.widget.EditText;
 
 import app.nimarkogram.messenger.distribution.ClientPlugins;
 import app.nimarkogram.messenger.utils.AppRestartHelper;
+import app.nimarkogram.messenger.preferences.advanced.AdvancedSettings;
+import app.nimarkogram.messenger.preferences.advanced.AdvancedSettingsActivity;
+import app.nimarkogram.messenger.preferences.advanced.AboutPreferencesActivity;
 import app.nimarkogram.messenger.distribution.ClientRelays;
 
 import java.util.ArrayList;
@@ -52,6 +55,17 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
     public static final int ID_TEXTANIM       = 28;
     public static final int ID_PILLSTACK      = 29;
     public static final int ID_SOURCE_CODE    = 30;
+    public static final int ID_ABOUT          = 49;
+    public static final int ID_ADV_ADMIN      = 50;
+    public static final int ID_ADV_ACCOUNT    = 40;
+    public static final int ID_ADV_CHATS      = 41;
+    public static final int ID_ADV_PRIVACY    = 42;
+    public static final int ID_ADV_NOTIFS     = 43;
+    public static final int ID_ADV_DATA       = 44;
+    public static final int ID_ADV_FOLDERS    = 45;
+    public static final int ID_ADV_DEVICES    = 46;
+    public static final int ID_ADV_POWER      = 47;
+    public static final int ID_ADV_LANGUAGE   = 48;
 
     private static final String SOURCE_REPOSITORY_URL = "https://github.com/Ettacent/NimarkoGram";
     private static final int SEARCH_MENU_ID = 1000;
@@ -158,11 +172,26 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
                 R.drawable.msg_search_solar, R.string.NM_CARDS_Title, R.string.NM_SettingsSummaryInfoCards, "nimarko_infocards"));
         arrayList.add(UItem.asShadow(null));
 
+        arrayList.add(UItem.asHeader(LocaleController.getString(R.string.NM_ADV_Title)));
+        arrayList.add(advancedCategory(ID_ADV_ACCOUNT, AdvancedSettings.Section.ACCOUNT, "nimarko_adv_account"));
+        arrayList.add(advancedCategory(ID_ADV_CHATS, AdvancedSettings.Section.CHATS, "nimarko_adv_chats"));
+        arrayList.add(advancedCategory(ID_ADV_PRIVACY, AdvancedSettings.Section.PRIVACY, "nimarko_adv_privacy"));
+        arrayList.add(advancedCategory(ID_ADV_NOTIFS, AdvancedSettings.Section.NOTIFICATIONS, "nimarko_adv_notifications"));
+        arrayList.add(advancedCategory(ID_ADV_DATA, AdvancedSettings.Section.DATA, "nimarko_adv_data"));
+        arrayList.add(advancedCategory(ID_ADV_FOLDERS, AdvancedSettings.Section.FOLDERS, "nimarko_adv_folders"));
+        arrayList.add(advancedCategory(ID_ADV_DEVICES, AdvancedSettings.Section.DEVICES, "nimarko_adv_devices"));
+        arrayList.add(advancedCategory(ID_ADV_POWER, AdvancedSettings.Section.POWER, "nimarko_adv_power"));
+        arrayList.add(advancedCategory(ID_ADV_LANGUAGE, AdvancedSettings.Section.LANGUAGE, "nimarko_adv_language"));
+        arrayList.add(advancedCategory(ID_ADV_ADMIN, AdvancedSettings.Section.ADMIN, "nimarko_adv_admin"));
+        arrayList.add(UItem.asShadow(null));
+
         arrayList.add(UItem.asHeader(LocaleController.getString(R.string.NM_SettingsSectionApp)));
         if (!org.telegram.messenger.BuildConfig.NIMARKO_PLAY) {
             arrayList.add(category(ID_UPDATES, IconBackgroundColors.BLUE,
                     R.drawable.msg_info_solar, R.string.UP_CheckForUpdates, R.string.NM_SettingsSummaryUpdates, "nimarko_updates"));
         }
+        arrayList.add(category(ID_ABOUT, IconBackgroundColors.PURPLE,
+                R.drawable.msg_info_filled_solar, R.string.NM_ABOUT_Title, R.string.NM_ABOUT_Summary, "nimarko_about"));
         arrayList.add(category(ID_DEBUG, IconBackgroundColors.GRAY,
                 R.drawable.msg_log_solar, R.string.NM_SettingsAdvanced, R.string.NM_SettingsSummaryAdvanced, "nimarko_debug"));
         arrayList.add(category(ID_SOURCE_CODE, IconBackgroundColors.BLUE_DEEP,
@@ -170,6 +199,18 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
         arrayList.add(category(ID_RESTART, IconBackgroundColors.ORANGE_DEEP,
                 R.drawable.msg_retry_solar, R.string.NM_HUB_Restart, R.string.NM_SettingsSummaryRestart, "nimarko_restart"));
         arrayList.add(UItem.asShadow(null));
+    }
+
+    private UItem advancedCategory(int id, AdvancedSettings.Section section, String alias) {
+        return SettingsActivity.SettingCell.Factory.of(
+                        id,
+                        org.telegram.ui.Components.IconBackgroundColors.BLUE_DEEP.top,
+                        org.telegram.ui.Components.IconBackgroundColors.BLUE_DEEP.bottom,
+                        AdvancedSettings.iconRes(section),
+                        LocaleController.getString(AdvancedSettings.titleRes(section)),
+                        LocaleController.getString(AdvancedSettings.summaryRes(section)))
+                .setSearchable(this)
+                .setLinkAlias(alias, this);
     }
 
     private UItem privacyCategory() {
@@ -417,6 +458,39 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
                 Browser.openUrl(
                         getParentActivity() != null ? getParentActivity() : getContext(),
                         SOURCE_REPOSITORY_URL);
+                break;
+            case ID_ADV_ACCOUNT:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.ACCOUNT));
+                break;
+            case ID_ADV_CHATS:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.CHATS));
+                break;
+            case ID_ADV_PRIVACY:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.PRIVACY));
+                break;
+            case ID_ADV_NOTIFS:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.NOTIFICATIONS));
+                break;
+            case ID_ADV_DATA:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.DATA));
+                break;
+            case ID_ADV_FOLDERS:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.FOLDERS));
+                break;
+            case ID_ADV_DEVICES:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.DEVICES));
+                break;
+            case ID_ADV_POWER:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.POWER));
+                break;
+            case ID_ADV_LANGUAGE:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.LANGUAGE));
+                break;
+            case ID_ADV_ADMIN:
+                presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.ADMIN));
+                break;
+            case ID_ABOUT:
+                presentFragment(new AboutPreferencesActivity());
                 break;
             default:
                 break;

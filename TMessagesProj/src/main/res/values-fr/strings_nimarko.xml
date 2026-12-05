@@ -988,7 +988,7 @@
     <string name="NM_WSB_Status_Off">Désactivée</string>
     <string name="NM_WSB_Status_Starting">Connexion…</string>
     <string name="NM_WSB_Status_VpnSuspended">En pause : VPN actif</string>
-    <string name="NM_WSB_Subscribe_Button">S’abonner à @NimarkoProject</string>
+    <string name="NM_WSB_Subscribe_Button">S’abonner à @SourceForging</string>
     <string name="NM_WSB_Subscribe_Header">Abonnement requis</string>
     <string name="NM_WSB_Subscribe_Info">La connexion de secours utilise l’infrastructure de l’auteur. Pour continuer à l’utiliser, restez abonné à la chaîne avec au moins un de vos comptes.</string>
     <string name="NM_WSB_SuspendOnVpn">Mettre en pause avec un VPN</string>

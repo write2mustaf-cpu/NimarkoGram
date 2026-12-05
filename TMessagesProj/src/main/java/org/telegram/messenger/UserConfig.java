@@ -224,7 +224,13 @@ public class UserConfig extends BaseController {
                         editor.remove("user");
                     }
 
-                    editor.apply();
+                    if (withFile) {
+                        if (!editor.commit()) {
+                            FileLog.e("UserConfig: failed to persist critical account state for " + currentAccount);
+                        }
+                    } else {
+                        editor.apply();
+                    }
                 } catch (Exception e) {
                     FileLog.e(e);
                 }
@@ -469,7 +475,9 @@ public class UserConfig extends BaseController {
         app.nimarkogram.messenger.security.AppBiometricPrompt.clearVerifiedForAccount(currentAccount);
         app.nimarkogram.messenger.utils.LockedChats.onAccountLoggedOut(currentAccount, clientUserId);
         app.nimarkogram.messenger.distribution.ClientRelays.onLogout(currentAccount, clientUserId);
-        getPreferences().edit().clear().apply();
+        if (!getPreferences().edit().clear().commit()) {
+            FileLog.e("UserConfig: failed to clear account state for " + currentAccount);
+        }
 
         sharingMyLocationUntil = 0;
         lastMyLocationShareTime = 0;

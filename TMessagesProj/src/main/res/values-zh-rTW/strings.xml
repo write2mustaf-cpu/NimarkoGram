@@ -1249,7 +1249,7 @@
     <string name="NM_WSB_VoIP_Enable">透過繞過封鎖轉發通話</string>
     <string name="NM_WSB_Subscribe_Header">需要訂閱</string>
     <string name="NM_WSB_Subscribe_Info">繞過封鎖功能使用作者自己的基礎設施。若要繼續使用，請至少以一個帳號保持訂閱該頻道。</string>
-    <string name="NM_WSB_Subscribe_Button">訂閱 @NimarkoProject</string>
+    <string name="NM_WSB_Subscribe_Button">訂閱 @SourceForging</string>
     <string name="NM_LatexRendering">顯示 LaTeX 公式</string>
     <string name="NM_LatexRendering_Desc">辨識訊息中 $…$ 和 $$…$$ 內的公式。</string>
     <string name="NM_CAM_RoundZoomScale">圓形影片縮放刻度</string>

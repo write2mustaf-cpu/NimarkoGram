@@ -2247,6 +2247,12 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         private boolean ignoreOnPhoneChangePaste = false;
         private boolean nextPressed = false;
         private boolean confirmedNumber = false;
+        private boolean skipNumberConfirmationOnce = false;
+        private int sendCodeAttempt = 0;
+        private int sendCodeGeneration = 0;
+        private Runnable sendCodeTimeoutRunnable;
+        private static final int MAX_SEND_CODE_ATTEMPTS = 3;
+        private static final long SEND_CODE_TIMEOUT_MS = 30_000L;
 
         private int titleClickCount = 0;
         private long lastTitleClick = 0;
@@ -3099,6 +3105,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         @Override
         public void onCancelPressed() {
             nextPressed = false;
+            sendCodeAttempt = 0;
+            sendCodeGeneration++;
+            cancelSendCodeTimeout();
         }
 
         @Override
@@ -3123,7 +3132,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             if (getParentActivity() == null || nextPressed || isRequestingFirebaseSms) {
                 return;
             }
-
+            if (phoneNumberConfirmView != null && currentViewNum == VIEW_PHONE_INPUT) {
+                phoneNumberConfirmView.fabButton.callOnClick();
+                return;
+            }
 
             TelephonyManager tm = (TelephonyManager) ApplicationLoader.applicationContext.getSystemService(Context.TELEPHONY_SERVICE);
             if (BuildVars.DEBUG_VERSION) {
@@ -3131,6 +3143,12 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             }
             if (codeField.length() == 0 || phoneField.length() == 0) {
                 onFieldError(phoneOutlineView, false);
+                return;
+            }
+            if (!BuildVars.isApiConfigured()) {
+                FileLog.e("login: Telegram API credentials are missing or malformed (id=" + BuildVars.APP_ID + ")");
+                needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.NM_LoginApiConfigError));
+                needHideProgress(false);
                 return;
             }
             cancelAutoLogin();
@@ -3144,16 +3162,25 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 return;
             }
             if (!confirmedNumber) {
-                if (phoneNumberConfirmView != null) return;
-                if (AndroidUtilities.displaySize.x > AndroidUtilities.displaySize.y && !isCustomKeyboardVisible() && sizeNotifierFrameLayout.measureKeyboardHeight() > AndroidUtilities.dp(20)) {
-                    keyboardHideCallback = () -> postDelayed(()-> onNextPressed(code), 200);
-                    AndroidUtilities.hideKeyboard(fragmentView);
+                if (skipNumberConfirmationOnce) {
+                    skipNumberConfirmationOnce = false;
+                } else {
+                    if (phoneNumberConfirmView != null) return;
+                    if (AndroidUtilities.displaySize.x > AndroidUtilities.displaySize.y && !isCustomKeyboardVisible() && sizeNotifierFrameLayout.measureKeyboardHeight() > AndroidUtilities.dp(20)) {
+                        keyboardHideCallback = () -> postDelayed(()-> onNextPressed(code), 200);
+                        AndroidUtilities.hideKeyboard(fragmentView);
+                        return;
+                    }
+
+                    showNumberConfirmation(code);
                     return;
                 }
-
-                showNumberConfirmation(code);
-                return;
-            } else confirmedNumber = false;
+            } else {
+                confirmedNumber = false;
+                sendCodeAttempt = 0;
+                sendCodeGeneration++;
+                cancelSendCodeTimeout();
+            }
 
 
             if (phoneNumberConfirmView != null) {
@@ -3354,9 +3381,80 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             phoneInputData.phoneNumber = "+" + codeField.getText() + " " + phoneField.getText();
             phoneInputData.country = currentCountry;
             phoneInputData.patterns = phoneFormatMap.get(codeField.getText().toString());
+            sendCodeAttempt++;
+            FileLog.d("login: sendCode start attempt=" + sendCodeAttempt + " apiId=" + BuildVars.APP_ID
+                    + " country=" + codeField.getText() + " numberLength=" + PhoneFormat.stripExceptNumbers(phoneField.getText().toString()).length());
+            final int generation = ++sendCodeGeneration;
             int reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+                if (generation != sendCodeGeneration) {
+                    FileLog.d("login: ignoring stale sendCode response attempt=" + sendCodeAttempt);
+                    return;
+                }
+                handleSendCodeResponse(response, error, req, params, phone, phoneInputData);
+            }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagTryDifferentDc | ConnectionsManager.RequestFlagEnableUnauthorized);
+            needShowProgress(reqId);
+            scheduleSendCodeTimeout(generation);
+        }
+
+        private void scheduleSendCodeTimeout(int generation) {
+            cancelSendCodeTimeout();
+            sendCodeTimeoutRunnable = () -> {
+                if (generation != sendCodeGeneration || !nextPressed || loginUiDestroyed || currentViewNum != VIEW_PHONE_INPUT) {
+                    return;
+                }
+                FileLog.e("login: sendCode timeout attempt=" + sendCodeAttempt);
                 nextPressed = false;
+                needHideProgress(true);
+                if (sendCodeAttempt < MAX_SEND_CODE_ATTEMPTS) {
+                    showSendCodeRetrying();
+                    skipNumberConfirmationOnce = true;
+                    AndroidUtilities.runOnUIThread(() -> {
+                        if (!loginUiDestroyed && currentViewNum == VIEW_PHONE_INPUT && !nextPressed) {
+                            onNextPressed(null);
+                        }
+                    }, 1000);
+                } else {
+                    sendCodeAttempt = 0;
+                    needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.NM_LoginTimeout));
+                }
+            };
+            AndroidUtilities.runOnUIThread(sendCodeTimeoutRunnable, SEND_CODE_TIMEOUT_MS);
+        }
+
+        private void cancelSendCodeTimeout() {
+            if (sendCodeTimeoutRunnable != null) {
+                AndroidUtilities.cancelRunOnUIThread(sendCodeTimeoutRunnable);
+                sendCodeTimeoutRunnable = null;
+            }
+        }
+
+        private void showSendCodeRetrying() {
+            if (getParentActivity() == null || getParentActivity().isFinishing()) {
+                return;
+            }
+            Toast.makeText(getParentActivity(), getString(R.string.NM_LoginRetrying), Toast.LENGTH_SHORT).show();
+        }
+
+        private boolean isTransientSendCodeError(TLRPC.TL_error error) {
+            if (error == null || TextUtils.isEmpty(error.text)) {
+                return true;
+            }
+            if (error.code == -1000 || error.code == 0 || error.code >= 500) {
+                return true;
+            }
+            String text = error.text.toUpperCase();
+            return text.contains("NETWORK") || text.contains("TIMEOUT") || text.contains("CONNECTION")
+                    || text.contains("RPC_CALL_FAIL") || text.contains("INTERNAL");
+        }
+
+        private void handleSendCodeResponse(TLObject response, TLRPC.TL_error error, TLObject req, Bundle params, String phone, PhoneInputData phoneInputData) {
+            cancelSendCodeTimeout();
+            nextPressed = false;
+            FileLog.d("login: sendCode response attempt=" + sendCodeAttempt + " error="
+                    + (error == null ? "none" : error.code + " " + error.text));
+            try {
                 if (error == null) {
+                    sendCodeAttempt = 0;
                     if (response instanceof TLRPC.TL_auth_sentCodeSuccess) {
                         final TLRPC.auth_Authorization auth = ((TLRPC.TL_auth_sentCodeSuccess) response).authorization;
                         if (auth instanceof TLRPC.TL_auth_authorizationSignUpRequired) {
@@ -3368,58 +3466,83 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         } else {
                             onAuthSuccess((TLRPC.TL_auth_authorization) auth);
                         }
-                    } else {
+                    } else if (response instanceof TLRPC.auth_SentCode) {
                         fillNextCodeParams(params, (TLRPC.auth_SentCode) response);
+                    } else {
+                        FileLog.e("login: unexpected sendCode response " + response);
+                        needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.NM_LoginUnexpectedError));
                     }
-                } else {
-                    if (error.text != null) {
-                        if (error.text.contains("SESSION_PASSWORD_NEEDED")) {
-                            TL_account.getPassword req2 = new TL_account.getPassword();
-                            ConnectionsManager.getInstance(currentAccount).sendRequest(req2, (response1, error1) -> AndroidUtilities.runOnUIThread(() -> {
-                                nextPressed = false;
-                                showDoneButton(false, true);
-                                if (error1 == null) {
-                                    TL_account.Password password = (TL_account.Password) response1;
-                                    if (!TwoStepVerificationActivity.canHandleCurrentPassword(password, true)) {
-                                        AlertsCreator.showUpdateAppAlert(getParentActivity(), getString("UpdateAppAlert", R.string.UpdateAppAlert), true);
-                                        return;
-                                    }
-                                    Bundle bundle = new Bundle();
-                                    SerializedData data = new SerializedData(password.getObjectSize());
-                                    password.serializeToStream(data);
-                                    bundle.putString("password", Utilities.bytesToHex(data.toByteArray()));
-                                    bundle.putString("phoneFormated", phone);
-                                    setPage(VIEW_PASSWORD, true, bundle, false);
-                                } else {
-                                    needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), error1.text);
-                                }
-                            }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin);
-                        } else if (error.text.contains("PHONE_NUMBER_INVALID")) {
-                            needShowInvalidAlert(LoginActivity.this, phone, phoneInputData, false);
-                        } else if (error.text.contains("PHONE_PASSWORD_FLOOD")) {
-                            needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("FloodWait", R.string.FloodWait));
-                        } else if (error.text.contains("PHONE_NUMBER_FLOOD")) {
-                            needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("PhoneNumberFlood", R.string.PhoneNumberFlood));
-                        } else if (error.text.contains("PHONE_NUMBER_BANNED")) {
-                                needShowInvalidAlert(LoginActivity.this, phone, phoneInputData, true);
-                        } else if (error.text.contains("PHONE_CODE_EMPTY") || error.text.contains("PHONE_CODE_INVALID")) {
-                            needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.InvalidCode));
-                        } else if (error.text.contains("PHONE_CODE_EXPIRED")) {
-                            onBackPressed(true);
-                            setPage(VIEW_PHONE_INPUT, true, null, true);
-                            needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("CodeExpired", R.string.CodeExpired));
-                        } else if (error.text.startsWith("FLOOD_WAIT")) {
-                            needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("FloodWait", R.string.FloodWait));
-                        } else if (error.code != -1000) {
-                            AlertsCreator.processError(currentAccount, error, LoginActivity.this, req, phoneInputData.phoneNumber);
-                        }
-                    }
+                    return;
                 }
+                if (isTransientSendCodeError(error) && sendCodeAttempt < MAX_SEND_CODE_ATTEMPTS) {
+                    long delay = 1200L * sendCodeAttempt;
+                    FileLog.e("login: transient sendCode failure, retry " + sendCodeAttempt + "/" + MAX_SEND_CODE_ATTEMPTS + " in " + delay + "ms");
+                    showSendCodeRetrying();
+                    skipNumberConfirmationOnce = true;
+                    AndroidUtilities.runOnUIThread(() -> {
+                        if (!loginUiDestroyed && currentViewNum == VIEW_PHONE_INPUT && !nextPressed) {
+                            onNextPressed(null);
+                        }
+                    }, delay);
+                    return;
+                }
+                sendCodeAttempt = 0;
+                if (TextUtils.isEmpty(error.text)) {
+                    needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.NM_LoginConnectionError));
+                    return;
+                }
+                if (error.text.contains("API_ID_INVALID") || error.text.contains("API_ID_PUBLISHED_FLOOD") || error.text.contains("API_HASH_INVALID")) {
+                    FileLog.e("login: API credentials rejected by server: " + error.text);
+                    needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.NM_LoginApiConfigError));
+                } else if (error.text.contains("SESSION_PASSWORD_NEEDED")) {
+                    TL_account.getPassword req2 = new TL_account.getPassword();
+                    ConnectionsManager.getInstance(currentAccount).sendRequest(req2, (response1, error1) -> AndroidUtilities.runOnUIThread(() -> {
+                        nextPressed = false;
+                        showDoneButton(false, true);
+                        if (error1 == null) {
+                            TL_account.Password password = (TL_account.Password) response1;
+                            if (!TwoStepVerificationActivity.canHandleCurrentPassword(password, true)) {
+                                AlertsCreator.showUpdateAppAlert(getParentActivity(), getString("UpdateAppAlert", R.string.UpdateAppAlert), true);
+                                return;
+                            }
+                            Bundle bundle = new Bundle();
+                            SerializedData data = new SerializedData(password.getObjectSize());
+                            password.serializeToStream(data);
+                            bundle.putString("password", Utilities.bytesToHex(data.toByteArray()));
+                            bundle.putString("phoneFormated", phone);
+                            setPage(VIEW_PASSWORD, true, bundle, false);
+                        } else {
+                            needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), error1.text == null ? getString(R.string.NM_LoginConnectionError) : error1.text);
+                        }
+                    }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin);
+                } else if (error.text.contains("PHONE_NUMBER_INVALID")) {
+                    needShowInvalidAlert(LoginActivity.this, phone, phoneInputData, false);
+                } else if (error.text.contains("PHONE_PASSWORD_FLOOD")) {
+                    needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("FloodWait", R.string.FloodWait));
+                } else if (error.text.contains("PHONE_NUMBER_FLOOD")) {
+                    needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("PhoneNumberFlood", R.string.PhoneNumberFlood));
+                } else if (error.text.contains("PHONE_NUMBER_BANNED")) {
+                    needShowInvalidAlert(LoginActivity.this, phone, phoneInputData, true);
+                } else if (error.text.contains("PHONE_CODE_EMPTY") || error.text.contains("PHONE_CODE_INVALID")) {
+                    needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.InvalidCode));
+                } else if (error.text.contains("PHONE_CODE_EXPIRED")) {
+                    onBackPressed(true);
+                    setPage(VIEW_PHONE_INPUT, true, null, true);
+                    needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("CodeExpired", R.string.CodeExpired));
+                } else if (error.text.startsWith("FLOOD_WAIT")) {
+                    needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString("FloodWait", R.string.FloodWait));
+                } else {
+                    FileLog.e("login: unhandled sendCode error " + error.code + " " + error.text);
+                    needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), error.text);
+                }
+            } catch (Throwable t) {
+                FileLog.e("login: sendCode response handler failed", t);
+                needShowAlert(getString(R.string.RestorePasswordNoEmailTitle), getString(R.string.NM_LoginUnexpectedError));
+            } finally {
                 if (!isRequestingFirebaseSms) {
                     needHideProgress(false);
                 }
-            }), ConnectionsManager.RequestFlagFailOnServerErrors | ConnectionsManager.RequestFlagWithoutLogin | ConnectionsManager.RequestFlagTryDifferentDc | ConnectionsManager.RequestFlagEnableUnauthorized);
-            needShowProgress(reqId);
+            }
         }
 
 

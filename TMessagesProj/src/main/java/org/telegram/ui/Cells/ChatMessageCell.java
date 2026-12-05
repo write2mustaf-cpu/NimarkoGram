@@ -113,6 +113,7 @@ import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AppGlobalConfig;
+import app.nimarkogram.messenger.AppConfig;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BotForumHelper;
 import org.telegram.messenger.BotInlineKeyboard;
@@ -9173,6 +9174,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     }
 
                     totalHeight += dp(2 + (!drawInstantView ? 4 : 0));
+
+                    if (hasLinkPreview && !hasGamePreview && !hasInvoicePreview && !drawInstantView
+                            && AppConfig.richCardsEnabled() && AppConfig.richCardButtonsEnabled()) {
+                        final int cardButtonsHeight = dp(AppConfig.richCardCompactEnabled() ? 40 : 48);
+                        linkPreviewHeight += cardButtonsHeight;
+                        totalHeight += cardButtonsHeight;
+                    }
 
                     createInstantViewButton();
                 } else {

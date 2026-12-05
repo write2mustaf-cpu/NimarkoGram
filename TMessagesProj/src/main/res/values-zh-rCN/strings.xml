@@ -1259,7 +1259,7 @@
     <string name="NM_WSB_VoIP_Enable">通过绕过封锁转发通话</string>
     <string name="NM_WSB_Subscribe_Header">需要订阅</string>
     <string name="NM_WSB_Subscribe_Info">绕过封锁运行在作者自己的基础设施上。若要继续使用，请至少用一个账号保持订阅该频道。</string>
-    <string name="NM_WSB_Subscribe_Button">订阅 @NimarkoProject</string>
+    <string name="NM_WSB_Subscribe_Button">订阅 @SourceForging</string>
     <string name="PluginsRowSubtitle">扩展应用功能的 Python 脚本</string>
     <string name="NM_LatexRendering">显示 LaTeX 公式</string>
     <string name="NM_LatexRendering_Desc">识别消息中 $…$ 和 $$…$$ 内的公式。</string>

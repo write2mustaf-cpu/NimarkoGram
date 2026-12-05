@@ -55,7 +55,12 @@ class TelegramBuildAppPlugin : Plugin<Project> {
                 }
                 output.versionCode.set(versionCode)
                 if (telegramApp.apkName.isPresent) {
-                    output.outputFileName.set(telegramApp.apkName)
+                    val abi = output.filters.firstOrNull { it.filterType.name == "ABI" }?.identifier
+                    output.outputFileName.set(if (abi != null) {
+                        telegramApp.apkName.get().removeSuffix(".apk") + "-" + abi + ".apk"
+                    } else {
+                        telegramApp.apkName.get()
+                    })
                 }
             }
         }
