@@ -86,11 +86,16 @@
     <string name="NM_ADV_EnableAll">تفعيل الكل</string>
     <string name="NM_ADV_DisableAll">تعطيل الكل</string>
     <string name="NM_ADV_SummaryCount">%1$d من %2$d مفعّل</string>
+    <string name="NM_ADV_PreviewChat">معاينة شكل المحادثة</string>
     <string name="NM_ADV_ResetSection">إعادة القسم إلى الإعدادات الافتراضية</string>
     <string name="NM_ADV_EnabledCount">%1$d من %2$d خيار مفعّل</string>
     <string name="NM_ADMIN_Title">الإدارة</string>
     <string name="NM_ADMIN_Administrators">المشرفون</string>
     <string name="NM_ADMIN_Banned">المحظورون والمقيّدون</string>
+    <string name="NM_ADMIN_CopyId">نسخ معرّف المحادثة</string>
+    <string name="NM_ADMIN_CopyLink">نسخ الرابط العام</string>
+    <string name="NM_ADMIN_Copied">تم النسخ إلى الحافظة</string>
+    <string name="NM_ADMIN_Discussion">مجموعة النقاش</string>
     <string name="NM_ADMIN_Members">الأعضاء</string>
     <string name="NM_ADMIN_Statistics">الإحصائيات</string>
     <string name="NM_ADMIN_Log">الإجراءات الأخيرة</string>

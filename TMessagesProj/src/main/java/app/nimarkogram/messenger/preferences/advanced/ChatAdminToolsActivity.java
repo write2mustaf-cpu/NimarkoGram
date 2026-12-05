@@ -3,12 +3,16 @@
 package app.nimarkogram.messenger.preferences.advanced;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
+import android.widget.Toast;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ChannelAdminLogActivity;
+import org.telegram.ui.ChatActivity;
 import org.telegram.ui.ChatEditActivity;
 import org.telegram.ui.ChatUsersActivity;
 import org.telegram.ui.Components.UItem;
@@ -51,6 +55,13 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         final TLRPC.ChatFull info = getMessagesController().getChatFull(chatId);
         if (info != null && info.can_view_stats) {
             items.add(UItem.asButton(7, R.drawable.msg_stats_solar, LocaleController.getString(R.string.NM_ADMIN_Statistics)));
+        }
+        items.add(UItem.asButton(8, R.drawable.msg_copy_solar, LocaleController.getString(R.string.NM_ADMIN_CopyId)));
+        if (chat != null && !TextUtils.isEmpty(chat.username)) {
+            items.add(UItem.asButton(9, R.drawable.msg_link_2_solar, LocaleController.getString(R.string.NM_ADMIN_CopyLink)));
+        }
+        if (info != null && info.linked_chat_id != 0) {
+            items.add(UItem.asButton(10, R.drawable.msg_discussion_solar, LocaleController.getString(R.string.NM_ADMIN_Discussion)));
         }
         items.add(UItem.asShadow(null));
 
@@ -111,6 +122,27 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
                 Bundle args = new Bundle();
                 args.putLong("chat_id", chatId);
                 presentFragment(new StatisticActivity(args));
+                return;
+            }
+            case 8:
+                AndroidUtilities.addToClipboard(String.valueOf(chatId));
+                Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+                return;
+            case 9: {
+                TLRPC.Chat chat = getMessagesController().getChat(chatId);
+                if (chat != null && !TextUtils.isEmpty(chat.username)) {
+                    AndroidUtilities.addToClipboard("https://t.me/" + chat.username);
+                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+                }
+                return;
+            }
+            case 10: {
+                TLRPC.ChatFull info = getMessagesController().getChatFull(chatId);
+                if (info != null && info.linked_chat_id != 0) {
+                    Bundle args = new Bundle();
+                    args.putLong("chat_id", info.linked_chat_id);
+                    presentFragment(new ChatActivity(args));
+                }
                 return;
             }
             case -100:
