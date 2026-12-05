@@ -91,6 +91,11 @@
     <string name="NM_ADV_PreviewChat">معاينة شكل المحادثة</string>
     <string name="NM_ADV_ResetSection">إعادة القسم إلى الإعدادات الافتراضية</string>
     <string name="NM_ADV_EnabledCount">%1$d من %2$d خيار مفعّل</string>
+    <string name="NM_RichLink_Telegram">فتح في تيليجرام</string>
+    <string name="NM_RichLink_Share">مشاركة الرابط</string>
+    <string name="NM_RichLink_Private">رابط دعوة خاص</string>
+    <string name="NM_ADMIN_CopyUsername">نسخ اسم المستخدم</string>
+    <string name="NM_ADMIN_CopyTitle">نسخ اسم المحادثة</string>
     <string name="NM_ADMIN_Title">الإدارة</string>
     <string name="NM_ADMIN_Administrators">المشرفون</string>
     <string name="NM_ADMIN_Banned">المحظورون والمقيّدون</string>

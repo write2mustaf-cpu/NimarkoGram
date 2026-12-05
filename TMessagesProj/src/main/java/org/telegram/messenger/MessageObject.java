@@ -2376,6 +2376,7 @@ public class MessageObject {
             return false;
         }
         String path = uri.getPath();
+        boolean telegram = "t.me".equalsIgnoreCase(host) || "telegram.me".equalsIgnoreCase(host) || "telegram.dog".equalsIgnoreCase(host);
         String title = host;
         if (!TextUtils.isEmpty(path) && path.length() > 1) {
             String candidate = path.substring(1);
@@ -2387,13 +2388,16 @@ public class MessageObject {
                 title = candidate;
             }
         }
+        if (telegram && path != null && (path.startsWith("/+") || path.startsWith("/joinchat"))) {
+            title = LocaleController.getString(R.string.NM_RichLink_Private);
+        }
 
         TLRPC.TL_webPage webpage = new TLRPC.TL_webPage();
         webpage.url = text;
         webpage.display_url = text;
-        webpage.site_name = host;
+        webpage.site_name = telegram ? "Telegram" : host;
         webpage.title = title;
-        webpage.description = LocaleController.getString(R.string.NM_RichLink_Description);
+        webpage.description = LocaleController.getString(telegram ? R.string.NM_RichLink_Telegram : R.string.NM_RichLink_Description);
         webpage.type = "article";
         webpage.flags = 1 | 2 | 4 | 8;
         TLRPC.TL_messageMediaWebPage media = new TLRPC.TL_messageMediaWebPage();
@@ -2404,10 +2408,18 @@ public class MessageObject {
             TL_keyboard.TL_inlineButtonTypeUrl urlType = new TL_keyboard.TL_inlineButtonTypeUrl();
             urlType.url = text;
             TL_keyboard.TL_keyboardInlineButton button = new TL_keyboard.TL_keyboardInlineButton();
-            button.text = LocaleController.getString(R.string.NM_RichLink_Open);
+            button.text = LocaleController.getString(telegram ? R.string.NM_RichLink_Telegram : R.string.NM_RichLink_Open);
             button.type = urlType;
+
+            TL_keyboard.TL_inlineButtonTypeUrl shareType = new TL_keyboard.TL_inlineButtonTypeUrl();
+            shareType.url = "https://t.me/share/url?url=" + Uri.encode(text) + "&text=" + Uri.encode(title);
+            TL_keyboard.TL_keyboardInlineButton shareButton = new TL_keyboard.TL_keyboardInlineButton();
+            shareButton.text = LocaleController.getString(R.string.NM_RichLink_Share);
+            shareButton.type = shareType;
+
             TL_keyboard.TL_keyboardInlineButtonRow row = new TL_keyboard.TL_keyboardInlineButtonRow();
             row.buttons.add(button);
+            row.buttons.add(shareButton);
             TLRPC.TL_replyInlineMarkup markup = new TLRPC.TL_replyInlineMarkup();
             markup.rows.add(row);
             message.reply_markup = markup;

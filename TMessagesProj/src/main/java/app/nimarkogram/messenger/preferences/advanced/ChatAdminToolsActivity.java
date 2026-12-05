@@ -59,6 +59,10 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         items.add(UItem.asButton(8, R.drawable.msg_copy_solar, LocaleController.getString(R.string.NM_ADMIN_CopyId)));
         if (chat != null && !TextUtils.isEmpty(chat.username)) {
             items.add(UItem.asButton(9, R.drawable.msg_link_2_solar, LocaleController.getString(R.string.NM_ADMIN_CopyLink)));
+            items.add(UItem.asButton(11, R.drawable.msg_filled_menu_users_solar, LocaleController.getString(R.string.NM_ADMIN_CopyUsername)));
+        }
+        if (chat != null && !TextUtils.isEmpty(chat.title)) {
+            items.add(UItem.asButton(12, R.drawable.msg_copy_solar, LocaleController.getString(R.string.NM_ADMIN_CopyTitle)));
         }
         if (info != null && info.linked_chat_id != 0) {
             items.add(UItem.asButton(10, R.drawable.msg_discussion_solar, LocaleController.getString(R.string.NM_ADMIN_Discussion)));
@@ -142,6 +146,22 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
                     Bundle args = new Bundle();
                     args.putLong("chat_id", info.linked_chat_id);
                     presentFragment(new ChatActivity(args));
+                }
+                return;
+            }
+            case 11: {
+                TLRPC.Chat chat = getMessagesController().getChat(chatId);
+                if (chat != null && !TextUtils.isEmpty(chat.username)) {
+                    AndroidUtilities.addToClipboard("@" + chat.username);
+                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+                }
+                return;
+            }
+            case 12: {
+                TLRPC.Chat chat = getMessagesController().getChat(chatId);
+                if (chat != null && !TextUtils.isEmpty(chat.title)) {
+                    AndroidUtilities.addToClipboard(chat.title);
+                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
                 }
                 return;
             }
