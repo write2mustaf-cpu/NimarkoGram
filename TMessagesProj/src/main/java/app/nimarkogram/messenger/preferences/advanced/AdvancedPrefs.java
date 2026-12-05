@@ -46,6 +46,14 @@ public final class AdvancedPrefs {
         return get("chats_bubble_gradient", false);
     }
 
+    public static boolean chatAvatarOnline() {
+        return get("chats_avatar_online", true);
+    }
+
+    public static boolean chatVerifiedBadges() {
+        return get("chats_verified_badges", true);
+    }
+
     public static boolean notificationPreview() {
         return get("notif_preview", true) && !get("priv_hide_notification_text", false);
     }

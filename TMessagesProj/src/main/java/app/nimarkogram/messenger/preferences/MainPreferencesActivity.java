@@ -202,13 +202,21 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
     }
 
     private UItem advancedCategory(int id, AdvancedSettings.Section section, String alias) {
+        int enabled = 0;
+        for (AdvancedSettings.Option option : AdvancedSettings.options(section)) {
+            if (option.get()) {
+                enabled++;
+            }
+        }
+        final int total = AdvancedSettings.options(section).size();
+        final String summary = LocaleController.formatString(R.string.NM_ADV_SummaryCount, enabled, total);
         return SettingsActivity.SettingCell.Factory.of(
                         id,
                         org.telegram.ui.Components.IconBackgroundColors.BLUE_DEEP.top,
                         org.telegram.ui.Components.IconBackgroundColors.BLUE_DEEP.bottom,
                         AdvancedSettings.iconRes(section),
                         LocaleController.getString(AdvancedSettings.titleRes(section)),
-                        LocaleController.getString(AdvancedSettings.summaryRes(section)))
+                        summary)
                 .setSearchable(this)
                 .setLinkAlias(alias, this);
     }

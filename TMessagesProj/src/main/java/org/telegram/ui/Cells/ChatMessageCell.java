@@ -6631,7 +6631,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 }
             });
         }
-        final boolean online = feedDisplayChannel == null && app.nimarkogram.messenger.AppConfig.onlineIndicatorInGroups
+        final boolean online = feedDisplayChannel == null && AdvancedPrefs.chatAvatarOnline()
+                && app.nimarkogram.messenger.AppConfig.onlineIndicatorInGroups
                 && recomputeSenderOnlineIfStale(onlineIndicatorNeedsSync);
         if (onlineIndicatorNeedsSync) {
             onlineIndicatorProgress.force(online);
@@ -15454,7 +15455,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     private boolean isForwardVerified() {
-        return currentForwardChannel != null ? currentForwardChannel.verified : currentForwardUser != null && currentForwardUser.verified;
+        return AdvancedPrefs.chatVerifiedBadges() && (currentForwardChannel != null ? currentForwardChannel.verified : currentForwardUser != null && currentForwardUser.verified);
     }
 
     private ColoredImageSpan getForwardVerifiedSpan() {

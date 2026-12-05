@@ -297,6 +297,9 @@
     <string name="NM_ADV_ChatsAutoVideo">Auto-play videos</string>
     <string name="NM_ADV_ChatsSavePhotos">Save received photos</string>
     <string name="NM_ADV_ChatsQuickActions">Quick action bar</string>
+    <string name="NM_ADV_EnableAll">Enable all</string>
+    <string name="NM_ADV_DisableAll">Disable all</string>
+    <string name="NM_ADV_SummaryCount">%1$d of %2$d enabled</string>
     <string name="NM_ADV_ResetSection">Reset section to defaults</string>
     <string name="NM_ADV_EnabledCount">%1$d of %2$d options enabled</string>
     <string name="NM_ADMIN_Title">Administration</string>

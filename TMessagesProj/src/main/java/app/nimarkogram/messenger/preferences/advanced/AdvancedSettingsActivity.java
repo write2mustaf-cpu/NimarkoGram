@@ -48,15 +48,17 @@ public class AdvancedSettingsActivity extends BasePreferencesActivity {
             item.setChecked(option.get());
             items.add(item);
         }
+        items.add(UItem.asButton(-101, R.drawable.iv_checkbox_on, LocaleController.getString(R.string.NM_ADV_EnableAll)));
+        items.add(UItem.asButton(-102, R.drawable.msg_cancel_solar, LocaleController.getString(R.string.NM_ADV_DisableAll)));
         items.add(UItem.asButton(-100, R.drawable.msg_retry_solar, LocaleController.getString(R.string.NM_ADV_ResetSection)));
         items.add(UItem.asShadow(LocaleController.getString(R.string.NM_ADV_AutoSaved)));
     }
 
     @Override
     public void onClick(UItem item, View view, int position, float x, float y) {
-        if (item.id == -100) {
+        if (item.id == -100 || item.id == -101 || item.id == -102) {
             for (AdvancedSettings.Option option : options) {
-                option.set(option.defaultValue);
+                option.set(item.id == -100 ? option.defaultValue : item.id == -101);
             }
             if (listView != null && listView.adapter != null) {
                 listView.adapter.update(true);
