@@ -3,8 +3,11 @@
 package app.nimarkogram.messenger.components;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -22,6 +25,7 @@ import org.telegram.ui.Components.LayoutHelper;
 public class RichCardView extends LinearLayout {
 
     private final Theme.ResourcesProvider resourcesProvider;
+    private final View accentBar;
     private final LinearLayout header;
     private final ImageView logoView;
     private final TextView titleView;
@@ -39,6 +43,11 @@ public class RichCardView extends LinearLayout {
         setOrientation(VERTICAL);
         setPadding(AndroidUtilities.dp(14), AndroidUtilities.dp(14), AndroidUtilities.dp(14), AndroidUtilities.dp(14));
         setBackground(rounded(AndroidUtilities.dp(18), Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider)));
+        setElevation(AndroidUtilities.dp(2));
+
+        accentBar = new View(context);
+        accentBar.setVisibility(GONE);
+        addView(accentBar, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 3, 0, 0, 0, 12));
 
         header = new LinearLayout(context);
         header.setOrientation(HORIZONTAL);
@@ -86,6 +95,16 @@ public class RichCardView extends LinearLayout {
             return;
         }
         setVisibility(VISIBLE);
+        final int accent = data.accentColor != 0 ? data.accentColor : Theme.getColor(Theme.key_windowBackgroundWhiteBlueIcon, resourcesProvider);
+        GradientDrawable card = rounded(AndroidUtilities.dp(18), Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
+        card.setStroke(AndroidUtilities.dp(1), withAlpha(accent, 0x33));
+        setBackground(card);
+        if (data.accentColor != 0) {
+            accentBar.setBackground(rounded(AndroidUtilities.dp(2), accent));
+            accentBar.setVisibility(VISIBLE);
+        } else {
+            accentBar.setVisibility(GONE);
+        }
         titleView.setText(data.title);
         descriptionView.setText(data.description);
         descriptionView.setVisibility(TextUtils.isEmpty(data.description) ? GONE : VISIBLE);
@@ -114,8 +133,9 @@ public class RichCardView extends LinearLayout {
         row.setPadding(AndroidUtilities.dp(12), 0, AndroidUtilities.dp(12), 0);
         row.setMinimumHeight(AndroidUtilities.dp(46));
         int color = accentColor != 0 ? accentColor : Theme.getColor(Theme.key_windowBackgroundWhiteBlueIcon, resourcesProvider);
-        row.setBackground(rounded(AndroidUtilities.dp(13),
-                data.accent ? withAlpha(color, 0x22) : Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider)));
+        final Drawable buttonBackground = rounded(AndroidUtilities.dp(13),
+                data.accent ? withAlpha(color, 0x22) : Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider));
+        row.setBackground(new RippleDrawable(ColorStateList.valueOf(withAlpha(color, data.accent ? 0x44 : 0x22)), buttonBackground, null));
 
         if (data.iconRes != 0) {
             ImageView icon = new ImageView(getContext());

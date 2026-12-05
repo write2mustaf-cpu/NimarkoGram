@@ -38,6 +38,14 @@ public final class AdvancedPrefs {
         return get("chats_pinned_bar", true);
     }
 
+    public static boolean chatBubbleShadow() {
+        return get("chats_bubble_shadow", true);
+    }
+
+    public static boolean chatBubbleGradient() {
+        return get("chats_bubble_gradient", false);
+    }
+
     public static boolean notificationPreview() {
         return get("notif_preview", true) && !get("priv_hide_notification_text", false);
     }

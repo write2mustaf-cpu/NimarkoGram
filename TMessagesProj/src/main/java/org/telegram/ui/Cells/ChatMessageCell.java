@@ -1224,6 +1224,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private AvatarDrawable contactAvatarDrawable;
     private ChatMessageLinkPreview linkPreview;
     private Paint gradientLoadingPaint;
+    private Paint bubbleGradientPaint;
     private CaptionContainerView.PeriodDrawable oncePeriod;
     private Paint onceClearPaint;
     private RLottieDrawable onceFire;
@@ -20529,7 +20530,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             currentBackgroundDrawable.setTop(keyboardHeight, w, h, (int) parentViewTopOffset, blurredViewTopOffset, blurredViewBottomOffset, pinnedTop, pinnedBottom);
             currentBackgroundDrawable.setBotButtonsBottom(hasInlineBotButtons());
             Drawable currentBackgroundShadowDrawable = currentBackgroundDrawable.getShadowDrawable();
-            if (currentBackgroundShadowDrawable != null) {
+            if (AdvancedPrefs.chatBubbleShadow() && currentBackgroundShadowDrawable != null) {
                 currentBackgroundShadowDrawable.setAlpha((int) (getAlpha() * 255));
                 currentBackgroundShadowDrawable.setBounds(left, top, right, bottom);
                 currentBackgroundShadowDrawable.draw(canvas);
@@ -20539,6 +20540,18 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             currentBackgroundDrawable.setBounds(left, top, right, bottom);
             currentBackgroundDrawable.drawCached(canvas, backgroundCacheParams);
             currentBackgroundDrawable.setAlpha(255);
+            if (AdvancedPrefs.chatBubbleGradient() && currentBackgroundDrawable.getPath() != null && !mediaBackground) {
+                if (bubbleGradientPaint == null) {
+                    bubbleGradientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                }
+                final int accent = getThemedColor(currentMessageObject.isOutOwner() ? Theme.key_chat_outBubble : Theme.key_chat_inBubble);
+                final int topColor = (accent & 0x00ffffff) | 0x26000000;
+                bubbleGradientPaint.setShader(new LinearGradient(left, top, left, bottom, topColor, 0x00000000, Shader.TileMode.CLAMP));
+                final int saveCount = canvas.save();
+                canvas.clipPath(currentBackgroundDrawable.getPath());
+                canvas.drawRect(left, top, right, bottom, bubbleGradientPaint);
+                canvas.restoreToCount(saveCount);
+            }
         }
 
         animateCheckboxTranslation();
