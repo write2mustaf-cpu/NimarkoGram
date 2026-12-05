@@ -247,6 +247,10 @@ public class ConnectionsManager extends BaseController {
     private static final ConnectionsManager[] Instance = new ConnectionsManager[UserConfig.MAX_ACCOUNT_COUNT];
     private static final AtomicReferenceArray<ConnectionsManager> INITIALIZED = new AtomicReferenceArray<>(UserConfig.MAX_ACCOUNT_COUNT);
     private static final AtomicReferenceArray<Runnable> INITIALIZATION_LISTENERS = new AtomicReferenceArray<>(UserConfig.MAX_ACCOUNT_COUNT);
+    private static final java.util.Set<Integer> SESSION_VERIFICATION_IN_FLIGHT = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private static final java.util.Set<Integer> SESSION_LOGOUT_CONFIRMED = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private static final java.util.Set<Integer> SESSION_LOGOUT_IN_PROGRESS = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private static final android.util.SparseIntArray SESSION_VERIFICATION_ATTEMPTS = new android.util.SparseIntArray();
 
     public static ConnectionsManager getInstanceIfInitialized(int account) {
         if (account < 0 || account >= UserConfig.MAX_ACCOUNT_COUNT) return null;
@@ -1375,10 +1379,90 @@ public class ConnectionsManager extends BaseController {
             return;
         }
         AndroidUtilities.runOnUIThread(() -> {
-            if (InAppNotifications.isCurrent(currentAccount, userId, loginSession)) {
-                AccountInstance.getInstance(currentAccount).getMessagesController().performLogout(0);
+            if (!InAppNotifications.isCurrent(currentAccount, userId, loginSession)) {
+                return;
             }
+            verifySessionBeforeLogout(currentAccount, userId);
         });
+    }
+
+    private static boolean isExplicitAuthInvalidation(TLRPC.TL_error error) {
+        if (error == null || error.text == null) {
+            return false;
+        }
+        String text = error.text.toUpperCase();
+        return text.contains("AUTH_KEY_UNREGISTERED") || text.contains("AUTH_KEY_INVALID")
+                || text.contains("SESSION_REVOKED") || text.contains("USER_DEACTIVATED")
+                || text.contains("AUTH_KEY_DUPLICATED");
+    }
+
+    private static void verifySessionBeforeLogout(final int account, final long userId) {
+        if (SESSION_LOGOUT_IN_PROGRESS.contains(account)) {
+            return;
+        }
+        if (SESSION_LOGOUT_CONFIRMED.remove(account)) {
+            performAccountLogout(account);
+            return;
+        }
+        synchronized (SESSION_VERIFICATION_ATTEMPTS) {
+            int attempts = SESSION_VERIFICATION_ATTEMPTS.get(account, 0);
+            if (attempts >= 2) {
+                SESSION_VERIFICATION_ATTEMPTS.delete(account);
+                SESSION_VERIFICATION_IN_FLIGHT.remove(account);
+                performAccountLogout(account);
+                return;
+            }
+            SESSION_VERIFICATION_ATTEMPTS.put(account, attempts + 1);
+        }
+        if (!SESSION_VERIFICATION_IN_FLIGHT.add(account)) {
+            SESSION_VERIFICATION_IN_FLIGHT.remove(account);
+            SESSION_LOGOUT_CONFIRMED.add(account);
+            performAccountLogout(account);
+            return;
+        }
+        final UserConfig userConfig = UserConfig.getInstance(account);
+        final ConnectionsManager connectionsManager = getInstance(account);
+        FileLog.e("session: onLogout requested for account " + account + "; verifying before clearing");
+        try {
+            connectionsManager.setUserId(userId);
+        } catch (Throwable t) {
+            FileLog.e("session: failed to restore user id before verification", t);
+        }
+        TLRPC.TL_users_getFullUser request = new TLRPC.TL_users_getFullUser();
+        request.id = new TLRPC.TL_inputUserSelf();
+        connectionsManager.sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            SESSION_VERIFICATION_IN_FLIGHT.remove(account);
+            if (isExplicitAuthInvalidation(error)) {
+                synchronized (SESSION_VERIFICATION_ATTEMPTS) {
+                    SESSION_VERIFICATION_ATTEMPTS.delete(account);
+                }
+                FileLog.e("session: server explicitly invalidated session for account " + account + ": " + error.text);
+                SESSION_LOGOUT_CONFIRMED.add(account);
+                performAccountLogout(account);
+            } else {
+                synchronized (SESSION_VERIFICATION_ATTEMPTS) {
+                    SESSION_VERIFICATION_ATTEMPTS.delete(account);
+                }
+                FileLog.e("session: session kept for account " + account + " (error=" + (error == null ? "none" : error.text) + ")");
+                if (userConfig.isClientActivated()) {
+                    userConfig.saveConfig(true);
+                }
+            }
+        }), 0);
+    }
+
+    private static void performAccountLogout(final int account) {
+        if (!SESSION_LOGOUT_IN_PROGRESS.add(account)) {
+            return;
+        }
+        SESSION_LOGOUT_CONFIRMED.remove(account);
+        SESSION_VERIFICATION_IN_FLIGHT.remove(account);
+        synchronized (SESSION_VERIFICATION_ATTEMPTS) {
+            SESSION_VERIFICATION_ATTEMPTS.delete(account);
+        }
+        FileLog.e("session: clearing account " + account + " after explicit server invalidation");
+        AccountInstance.getInstance(account).getMessagesController().performLogout(0);
+        AndroidUtilities.runOnUIThread(() -> SESSION_LOGOUT_IN_PROGRESS.remove(account), 10_000);
     }
 
     public static int getInitFlags() {

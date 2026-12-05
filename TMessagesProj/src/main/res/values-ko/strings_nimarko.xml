@@ -981,7 +981,7 @@
     <string name="NM_WSB_Status_Off">꺼짐</string>
     <string name="NM_WSB_Status_Starting">연결 중…</string>
     <string name="NM_WSB_Status_VpnSuspended">일시 중지됨: VPN 사용 중</string>
-    <string name="NM_WSB_Subscribe_Button">\@NimarkoProject 구독</string>
+    <string name="NM_WSB_Subscribe_Button">\@SourceForging 구독</string>
     <string name="NM_WSB_Subscribe_Header">채널 구독 필요</string>
     <string name="NM_WSB_Subscribe_Info">대체 연결은 개발자의 인프라를 사용합니다. 계속 사용하려면 계정 하나 이상에서 채널을 구독해 주세요.</string>
     <string name="NM_WSB_SuspendOnVpn">VPN 사용 중 일시 중지</string>

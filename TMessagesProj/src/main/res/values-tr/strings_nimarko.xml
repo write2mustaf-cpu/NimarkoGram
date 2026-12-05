@@ -986,7 +986,7 @@
     <string name="NM_WSB_Status_Off">Kapalı</string>
     <string name="NM_WSB_Status_Starting">Bağlanıyor…</string>
     <string name="NM_WSB_Status_VpnSuspended">Duraklatıldı: VPN etkin</string>
-    <string name="NM_WSB_Subscribe_Button">\@NimarkoProject kanalına abone ol</string>
+    <string name="NM_WSB_Subscribe_Button">\@SourceForging kanalına abone ol</string>
     <string name="NM_WSB_Subscribe_Header">Abonelik gerekli</string>
     <string name="NM_WSB_Subscribe_Info">Alternatif bağlantı geliştiricinin altyapısını kullanır. Kullanmaya devam etmek için hesaplarınızdan en az biriyle kanala abone kalın.</string>
     <string name="NM_WSB_SuspendOnVpn">VPN açıkken duraklat</string>

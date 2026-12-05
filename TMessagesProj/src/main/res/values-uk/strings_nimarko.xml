@@ -986,7 +986,7 @@
     <string name="NM_WSB_Status_Off">Вимкнено</string>
     <string name="NM_WSB_Status_Starting">Під’єднання…</string>
     <string name="NM_WSB_Status_VpnSuspended">Призупинено: VPN активна</string>
-    <string name="NM_WSB_Subscribe_Button">Підписатися на @NimarkoProject</string>
+    <string name="NM_WSB_Subscribe_Button">Підписатися на @SourceForging</string>
     <string name="NM_WSB_Subscribe_Header">Потрібна підписка</string>
     <string name="NM_WSB_Subscribe_Info">Альтернативне з’єднання працює на інфраструктурі автора. Для подальшого використання залишайтеся підписаними на канал хоча б в одному обліковому записі.</string>
     <string name="NM_WSB_SuspendOnVpn">Призупиняти, коли VPN активна</string>

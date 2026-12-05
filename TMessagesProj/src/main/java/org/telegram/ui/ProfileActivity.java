@@ -793,6 +793,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int subscribersRequestsRow;
     private int administratorsRow;
     private int settingsRow;
+    private int adminToolsRow;
     private int botStarsBalanceRow;
     private int botTonBalanceRow;
     private int channelBalanceRow;
@@ -6328,6 +6329,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 presentFragment(fragment);
             } else if (position == settingsRow) {
                 editItem.performClick();
+            } else if (position == adminToolsRow) {
+                presentFragment(new app.nimarkogram.messenger.preferences.advanced.ChatAdminToolsActivity(chatId));
             } else if (position == botStarsBalanceRow) {
                 presentFragment(new BotStarsActivity(BotStarsActivity.TYPE_STARS, userId));
             } else if (position == botTonBalanceRow) {
@@ -15077,6 +15080,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         sharedMediaRow = -1;
         notificationsSimpleRow = -1;
         settingsRow = -1;
+        adminToolsRow = -1;
         botStarsBalanceRow = -1;
         botTonBalanceRow = -1;
         channelBalanceRow = -1;
@@ -15477,6 +15481,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         channelBalanceRow = rowCount++;
                     }
                     settingsRow = rowCount++;
+                    if (currentChat.creator || ChatObject.canBlockUsers(currentChat)) {
+                        adminToolsRow = rowCount++;
+                    }
                     channelBalanceSectionRow = rowCount++;
                 }
             } else {
@@ -15492,6 +15499,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 ) {
                     channelBalanceRow = rowCount++;
                     channelBalanceSectionRow = rowCount++;
+                }
+                if (currentChat != null && currentChat.megagroup && (currentChat.creator || ChatObject.canBlockUsers(currentChat))) {
+                    adminToolsRow = rowCount++;
                 }
             }
 
@@ -19027,6 +19037,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         }
                     } else if (position == settingsRow) {
                         textCell.setTextAndIcon(LocaleController.getString(R.string.ChannelAdminSettings), R.drawable.msg_customize, position != membersSectionRow - 1);
+                    } else if (position == adminToolsRow) {
+                        textCell.setTextAndIcon(LocaleController.getString(R.string.NM_ADMIN_Title), R.drawable.msg_admins, position != membersSectionRow - 1);
                     } else if (position == channelBalanceRow) {
                         final TL_stars.StarsAmount stars_balance = BotStarsController.getInstance(currentAccount).getBotStarsBalance(-chatId);
                         final long ton_balance = BotStarsController.getInstance(currentAccount).getTONBalance(-chatId);
@@ -19635,7 +19647,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else if (position == userInfoRow || position == channelInfoRow || position == bioRow) {
                 return VIEW_TYPE_ABOUT_LINK;
             } else if (position == settingsTimerRow || position == settingsKeyRow || position == reportRow || position == reportReactionRow || position == deleteReactionRow ||
-                    position == subscribersRow || position == subscribersRequestsRow || position == administratorsRow || position == settingsRow || position == blockedUsersRow ||
+                    position == subscribersRow || position == subscribersRequestsRow || position == administratorsRow || position == settingsRow || position == adminToolsRow || position == blockedUsersRow ||
                     position == addMemberRow || position == joinRow || position == unblockRow ||
                     position == sendMessageRow || position == notificationRow || position == privacyRow ||
                     position == languageRow || position == dataRow || position == chatRow ||
@@ -21697,6 +21709,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, subscribersRequestsRow, sparseIntArray);
             put(++pointer, administratorsRow, sparseIntArray);
             put(++pointer, settingsRow, sparseIntArray);
+            put(++pointer, adminToolsRow, sparseIntArray);
             put(++pointer, blockedUsersRow, sparseIntArray);
             put(++pointer, membersSectionRow, sparseIntArray);
             put(++pointer, channelBalanceSectionRow, sparseIntArray);

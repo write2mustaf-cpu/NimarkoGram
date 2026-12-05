@@ -1,0 +1,121 @@
+/* Modifications Copyright (C) 2026 Ettacent */
+
+package app.nimarkogram.messenger.preferences.advanced;
+
+import android.os.Bundle;
+import android.view.View;
+
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ChannelAdminLogActivity;
+import org.telegram.ui.ChatEditActivity;
+import org.telegram.ui.ChatUsersActivity;
+import org.telegram.ui.Components.UItem;
+import org.telegram.ui.Components.UniversalAdapter;
+import org.telegram.ui.ManageLinksActivity;
+
+import java.util.ArrayList;
+
+import app.nimarkogram.messenger.preferences.BasePreferencesActivity;
+import app.nimarkogram.messenger.preferences.helpers.SettingsHelper;
+
+public class ChatAdminToolsActivity extends BasePreferencesActivity {
+
+    private final long chatId;
+    private final ArrayList<AdvancedSettings.Option> options;
+
+    public ChatAdminToolsActivity(long chatId) {
+        this.chatId = chatId;
+        this.options = new ArrayList<>(AdvancedSettings.options(AdvancedSettings.Section.ADMIN));
+    }
+
+    @Override
+    public String getTitle() {
+        return LocaleController.getString(R.string.NM_ADMIN_Title);
+    }
+
+    @Override
+    public void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        TLRPC.Chat chat = getMessagesController().getChat(chatId);
+        items.add(UItem.asHeader(chat != null && chat.title != null ? chat.title : LocaleController.getString(R.string.NM_ADMIN_Title)));
+        items.add(UItem.asShadow(LocaleController.getString(R.string.NM_ADMIN_Overview)));
+
+        items.add(UItem.asButton(1, R.drawable.msg_admins_solar, LocaleController.getString(R.string.NM_ADMIN_Administrators)));
+        items.add(UItem.asButton(2, R.drawable.msg_user_remove_solar, LocaleController.getString(R.string.NM_ADMIN_Banned)));
+        items.add(UItem.asButton(3, R.drawable.msg_log_solar, LocaleController.getString(R.string.NM_ADMIN_Log)));
+        items.add(UItem.asButton(4, R.drawable.msg_link_2_solar, LocaleController.getString(R.string.NM_ADMIN_Links)));
+        items.add(UItem.asButton(5, R.drawable.msg_settings_solar, LocaleController.getString(R.string.NM_ADMIN_Permissions)));
+        items.add(UItem.asShadow(null));
+
+        items.add(UItem.asHeader(LocaleController.getString(R.string.NM_ADV_SectionAdmin)));
+        for (int i = 0; i < options.size(); i++) {
+            AdvancedSettings.Option option = options.get(i);
+            UItem item = SettingsHelper.asSwitchCG(1000 + i,
+                    LocaleController.getString(option.titleRes),
+                    option.descRes != 0 ? LocaleController.getString(option.descRes) : null);
+            item.setChecked(option.get());
+            items.add(item);
+        }
+        items.add(UItem.asButton(-100, R.drawable.msg_retry_solar, LocaleController.getString(R.string.NM_ADV_ResetSection)));
+        items.add(UItem.asShadow(LocaleController.getString(R.string.NM_ADV_AutoSaved)));
+    }
+
+    @Override
+    public void onClick(UItem item, View view, int position, float x, float y) {
+        switch (item.id) {
+            case 1: {
+                Bundle args = new Bundle();
+                args.putLong("chat_id", chatId);
+                args.putInt("type", ChatUsersActivity.TYPE_ADMIN);
+                presentFragment(new ChatUsersActivity(args));
+                return;
+            }
+            case 2: {
+                Bundle args = new Bundle();
+                args.putLong("chat_id", chatId);
+                args.putInt("type", ChatUsersActivity.TYPE_BANNED);
+                presentFragment(new ChatUsersActivity(args));
+                return;
+            }
+            case 3: {
+                TLRPC.Chat chat = getMessagesController().getChat(chatId);
+                if (chat != null) {
+                    presentFragment(new ChannelAdminLogActivity(chat));
+                }
+                return;
+            }
+            case 4:
+                presentFragment(new ManageLinksActivity(Math.abs(chatId), 0, 0));
+                return;
+            case 5: {
+                Bundle args = new Bundle();
+                args.putLong("chat_id", chatId);
+                presentFragment(new ChatEditActivity(args));
+                return;
+            }
+            case -100:
+                for (AdvancedSettings.Option option : options) {
+                    option.set(option.defaultValue);
+                }
+                if (listView != null && listView.adapter != null) {
+                    listView.adapter.update(true);
+                }
+                return;
+        }
+        int index = item.id - 1000;
+        if (index < 0 || index >= options.size()) {
+            return;
+        }
+        AdvancedSettings.Option option = options.get(index);
+        boolean value = !option.get();
+        option.set(value);
+        item.checked = value;
+        SettingsHelper.updateCheckState(view, value);
+    }
+
+    @Override
+    public boolean onLongClick(UItem item, View view, int position, float x, float y) {
+        return false;
+    }
+}

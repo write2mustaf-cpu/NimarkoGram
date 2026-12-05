@@ -9,7 +9,7 @@
     <string name="NM_MessageContainsCustomReactions_other">%1$d custom reactions in this message</string>
     <!-- NimarkoGram settings UI (sorted alphabetically by key) -->
     <string name="NimarkoAbout">About NimarkoGram</string>
-    <string name="NimarkoAboutAuthor">by @NimarkoProject</string>
+    <string name="NimarkoAboutAuthor">by Mustafa Abu Muhammad</string>
     <string name="NimarkoAccentAsNotif">Accent as notification color</string>
     <string name="NimarkoAdminsShortcut">Administrators shortcut</string>
     <string name="NimarkoAltOpenAnim">Alternative open animation</string>

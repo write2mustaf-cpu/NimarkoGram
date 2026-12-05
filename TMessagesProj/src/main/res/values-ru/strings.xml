@@ -1303,7 +1303,7 @@
     <string name="NM_WSB_VoIP_Enable">Пропускать звонки через обход</string>
     <string name="NM_WSB_Subscribe_Header">Нужна подписка</string>
     <string name="NM_WSB_Subscribe_Info">Обход работает на собственной инфраструктуре. Чтобы продолжить им пользоваться, оставайтесь подписаны на канал хотя бы с одного аккаунта.</string>
-    <string name="NM_WSB_Subscribe_Button">Подписаться на @NimarkoProject</string>
+    <string name="NM_WSB_Subscribe_Button">Подписаться на @SourceForging</string>
     <string name="NM_LatexRendering">Отображать формулы LaTeX</string>
     <string name="NM_LatexRendering_Desc">Распознаёт формулы внутри $…$ и $$…$$ в сообщениях.</string>
     <string name="NM_Menu_More">Дополнительно</string>

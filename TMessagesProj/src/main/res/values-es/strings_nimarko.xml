@@ -979,7 +979,7 @@
     <string name="NM_WSB_Status_Off">Desactivada</string>
     <string name="NM_WSB_Status_Starting">Conectando…</string>
     <string name="NM_WSB_Status_VpnSuspended">En pausa: VPN activa</string>
-    <string name="NM_WSB_Subscribe_Button">Suscribirse a @NimarkoProject</string>
+    <string name="NM_WSB_Subscribe_Button">Suscribirse a @SourceForging</string>
     <string name="NM_WSB_Subscribe_Header">Suscripción requerida</string>
     <string name="NM_WSB_Subscribe_Info">La conexión alternativa utiliza la infraestructura del autor. Para seguir usándola, mantén la suscripción al canal desde al menos una de tus cuentas.</string>
     <string name="NM_WSB_SuspendOnVpn">Pausar con VPN</string>

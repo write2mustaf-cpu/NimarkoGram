@@ -10,7 +10,7 @@
     <string name="NM_EnhancedGlassBlur_Desc">Более качественные эффекты. Повышает нагрузку.</string>
     <!-- NimarkoGram настройки (отсортировано по ключу) -->
     <string name="NimarkoAbout">О NimarkoGram</string>
-    <string name="NimarkoAboutAuthor">от @NimarkoProject</string>
+    <string name="NimarkoAboutAuthor">от Mustafa Abu Muhammad</string>
     <string name="NimarkoAccentAsNotif">Акцент как цвет уведомлений</string>
     <string name="NimarkoAdminsShortcut">Ярлык «Администраторы»</string>
     <string name="NimarkoAltOpenAnim">Альтернативная анимация открытия</string>

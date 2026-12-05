@@ -6,9 +6,9 @@ if (nimarkoFirebaseEnabled) {
     apply plugin: 'com.google.firebase.crashlytics'
 }
 
-// Opt-in size-audit build. Keep the production path unchanged until the
-// resulting resource/R8 reports have been reviewed for plugin compatibility.
-def nimarkoCompactStandalone = project.hasProperty('ngCompactStandalone')
+// Production builds are compact by default. Pass -PngFullStandalone to build a
+// diagnostic APK with app-level R8/resource shrinking disabled.
+def nimarkoCompactStandalone = !project.hasProperty('ngFullStandalone')
 
 def nimarkoGoogleMapsApiKey = rootProject.ext.nimarkoBuildValue('GOOGLE_MAPS_API_KEY').trim()
 
@@ -30,8 +30,10 @@ dependencies {
     implementation project(':TMessagesProj')
     implementation 'androidx.fragment:fragment:1.8.9'
     implementation 'androidx.core:core:1.16.0'
-    implementation 'com.google.firebase:firebase-crashlytics:20.1.1'
-    implementation 'com.google.firebase:firebase-crashlytics-ndk:20.1.1'
+    if (nimarkoFirebaseEnabled) {
+        implementation 'com.google.firebase:firebase-crashlytics:20.1.1'
+        implementation 'com.google.firebase:firebase-crashlytics-ndk:20.1.1'
+    }
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     implementation files('../TMessagesProj/libs/libgsaverification-client.aar')
 }
@@ -46,11 +48,23 @@ android {
 
     defaultConfig.applicationId = APP_PACKAGE
 
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a'
+            universalApk false
+        }
+    }
+
     sourceSets.main.jniLibs.srcDirs = ['../TMessagesProj/jni/']
 
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            if (!nimarkoFirebaseEnabled) {
+                excludes += ['lib/**/libcrashlytics*.so']
+            }
         }
     }
 
@@ -148,10 +162,6 @@ android {
 
     productFlavors {
         afat {
-            ndk {
-                // Hybrid ARM-only APK covering 64-bit and 32-bit ARM devices.
-                abiFilters "arm64-v8a", "armeabi-v7a"
-            }
             sourceSets.standalone {
                 manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
             }

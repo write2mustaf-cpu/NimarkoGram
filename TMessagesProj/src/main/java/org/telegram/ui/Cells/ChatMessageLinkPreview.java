@@ -15,7 +15,9 @@ import static org.telegram.messenger.AndroidUtilities.dpf2;
 import static org.telegram.messenger.AndroidUtilities.lerp;
 import static org.telegram.messenger.MessageObject.getMedia;
 
+import android.content.Intent;
 import android.graphics.Canvas;
+import android.graphics.RectF;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -34,9 +36,11 @@ import android.text.style.URLSpan;
 import android.util.StateSet;
 import android.view.MotionEvent;
 import android.view.SoundEffectConstants;
+import android.widget.Toast;
 
 import androidx.core.graphics.ColorUtils;
 
+import app.nimarkogram.messenger.AppConfig;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MediaController;
@@ -816,7 +820,136 @@ class ChatMessageLinkPreview {
             }
         }
 
+        drawRichCardButtons(canvas, linkX, linkPreviewY, width, linkPreviewHeight, alpha);
         canvas.restoreToCount(restoreCount);
+    }
+
+    private int richCardLeft;
+    private int richCardButtonWidth;
+    private int richCardGap;
+    private Paint richCardBackgroundPaint;
+    private TextPaint richCardTextPaint;
+    private Drawable[] richCardIcons;
+    private CharSequence[] richCardLabels;
+    private final RectF richCardRect = new RectF();
+    private PorterDuffColorFilter richCardIconFilter;
+    private int richCardIconFilterColor;
+
+    private boolean shouldDrawRichCardButtons() {
+        return cell.hasLinkPreview && !cell.hasGamePreview && !cell.hasInvoicePreview && !cell.drawInstantView
+                && !cell.currentMessageObject.isSponsored()
+                && AppConfig.richCardsEnabled() && AppConfig.richCardButtonsEnabled();
+    }
+
+    private int richCardButtonHeight() {
+        return dp(AppConfig.richCardCompactEnabled() ? 32 : 36);
+    }
+
+    private int richCardButtonTop() {
+        return cell.linkPreviewY + cell.linkPreviewHeight - dp(AppConfig.richCardCompactEnabled() ? 38 : 46);
+    }
+
+    private void drawRichCardButtons(Canvas canvas, int linkX, int linkPreviewY, int width, int linkPreviewHeight, float alpha) {
+        if (!shouldDrawRichCardButtons()) {
+            return;
+        }
+        final int height = richCardButtonHeight();
+        final int top = linkPreviewY + linkPreviewHeight - dp(AppConfig.richCardCompactEnabled() ? 38 : 46);
+        final int left = linkX + dp(8);
+        final int available = width - dp(16);
+        final int gap = dp(6);
+        final int buttonWidth = Math.max(dp(1), (available - gap * 2) / 3);
+        richCardLeft = left;
+        richCardButtonWidth = buttonWidth;
+        richCardGap = gap;
+        final int color = cell.linkLine != null ? cell.linkLine.getColor() : Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, cell.resourcesProvider);
+        if (richCardBackgroundPaint == null) {
+            richCardBackgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            richCardTextPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+            richCardTextPaint.setTextSize(dp(12));
+            richCardTextPaint.setTypeface(AndroidUtilities.bold());
+            richCardLabels = new CharSequence[]{
+                    cell.getContext().getString(R.string.NM_ABOUT_Open),
+                    cell.getContext().getString(R.string.NM_ABOUT_Copy),
+                    cell.getContext().getString(R.string.NM_ABOUT_Share)
+            };
+            richCardIcons = new Drawable[]{
+                    cell.getContext().getDrawable(R.drawable.msg_link_2_solar),
+                    cell.getContext().getDrawable(R.drawable.msg_copy_solar),
+                    cell.getContext().getDrawable(R.drawable.msg_share_solar)
+            };
+        }
+        if (richCardIconFilter == null || richCardIconFilterColor != color) {
+            richCardIconFilterColor = color;
+            richCardIconFilter = new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN);
+        }
+        richCardBackgroundPaint.setColor(Theme.multAlpha(color, 0.13f * alpha));
+        richCardTextPaint.setColor(Theme.multAlpha(color, alpha));
+        for (int i = 0; i < 3; i++) {
+            final int x = left + i * (buttonWidth + gap);
+            richCardRect.set(x, top, x + buttonWidth, top + height);
+            canvas.drawRoundRect(richCardRect, dp(10), dp(10), richCardBackgroundPaint);
+            final Drawable icon = richCardIcons[i];
+            if (icon != null) {
+                icon.setColorFilter(richCardIconFilter);
+                icon.setBounds(x + dp(8), top + (height - dp(16)) / 2, x + dp(24), top + (height + dp(16)) / 2);
+                icon.draw(canvas);
+            }
+            final float textX = x + dp(28);
+            final float textY = top + height / 2f - (richCardTextPaint.descent() + richCardTextPaint.ascent()) / 2f;
+            final int save = canvas.save();
+            canvas.clipRect(x, top, x + buttonWidth, top + height);
+            canvas.drawText(richCardLabels[i], 0, richCardLabels[i].length(), textX, textY, richCardTextPaint);
+            canvas.restoreToCount(save);
+        }
+    }
+
+    private int richCardButtonAt(int x, int y) {
+        if (!shouldDrawRichCardButtons()) {
+            return -1;
+        }
+        final int top = richCardButtonTop();
+        final int height = richCardButtonHeight();
+        if (y < top || y > top + height) {
+            return -1;
+        }
+        final int left = richCardLeft;
+        final int gap = richCardGap;
+        final int buttonWidth = richCardButtonWidth;
+        for (int i = 0; i < 3; i++) {
+            final int bx = left + i * (buttonWidth + gap);
+            if (x >= bx && x <= bx + buttonWidth) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private boolean handleRichCardButton(int index) {
+        final TLRPC.WebPage webPage = getMedia(cell.currentMessageObject.messageOwner).webpage;
+        final String url = webPage != null ? webPage.url : null;
+        if (TextUtils.isEmpty(url)) {
+            return false;
+        }
+        if (index == 0) {
+            if (cell.delegate != null) {
+                cell.delegate.didPressWebPage(cell, webPage, url, getMedia(cell.currentMessageObject.messageOwner).safe);
+            } else {
+                Browser.openUrl(cell.getContext(), url);
+            }
+        } else if (index == 1) {
+            AndroidUtilities.addToClipboard(url);
+            Toast.makeText(cell.getContext(), R.string.NM_ABOUT_Copied, Toast.LENGTH_SHORT).show();
+        } else if (index == 2) {
+            try {
+                Intent intent = new Intent(Intent.ACTION_SEND);
+                intent.setType("text/plain");
+                intent.putExtra(Intent.EXTRA_TEXT, url);
+                cell.getContext().startActivity(Intent.createChooser(intent, cell.getContext().getString(R.string.NM_ABOUT_Share)));
+            } catch (Exception ignore) {
+            }
+        }
+        return true;
     }
 
     boolean checkMotionEvent(MotionEvent event) {
@@ -825,6 +958,17 @@ class ChatMessageLinkPreview {
         }
         int x = (int) cell.getEventX(event);
         int y = (int) cell.getEventY(event);
+
+        final int richCardButton = richCardButtonAt(x, y);
+        if (richCardButton >= 0) {
+            if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                return true;
+            } else if (event.getAction() == MotionEvent.ACTION_UP) {
+                handleRichCardButton(richCardButton);
+                cell.playSoundEffect(SoundEffectConstants.CLICK);
+                return true;
+            }
+        }
 
         if (x >= cell.unmovedTextX && x <= cell.unmovedTextX + cell.backgroundWidth - dp(14) && y >= cell.linkPreviewY && y <= cell.linkPreviewY + cell.linkPreviewHeight + dp(8 + (cell.drawInstantView ? 46 : 0))) {
             if (event.getAction() == MotionEvent.ACTION_DOWN) {

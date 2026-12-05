@@ -986,7 +986,7 @@
     <string name="NM_WSB_Status_Off">オフ</string>
     <string name="NM_WSB_Status_Starting">接続中…</string>
     <string name="NM_WSB_Status_VpnSuspended">一時停止中：VPNが有効です</string>
-    <string name="NM_WSB_Subscribe_Button">\@NimarkoProjectを購読する</string>
+    <string name="NM_WSB_Subscribe_Button">\@SourceForgingを購読する</string>
     <string name="NM_WSB_Subscribe_Header">チャンネル登録が必要です</string>
     <string name="NM_WSB_Subscribe_Info">代替接続は開発者のインフラで運用されています。引き続き使うには、少なくとも1つのアカウントでチャンネル登録を維持してください。</string>
     <string name="NM_WSB_SuspendOnVpn">VPNの使用中は一時停止</string>

@@ -988,7 +988,7 @@
     <string name="NM_WSB_Status_Off">Nonaktif</string>
     <string name="NM_WSB_Status_Starting">Menghubungkan…</string>
     <string name="NM_WSB_Status_VpnSuspended">Dijeda: VPN aktif</string>
-    <string name="NM_WSB_Subscribe_Button">Berlangganan @NimarkoProject</string>
+    <string name="NM_WSB_Subscribe_Button">Berlangganan @SourceForging</string>
     <string name="NM_WSB_Subscribe_Header">Perlu berlangganan</string>
     <string name="NM_WSB_Subscribe_Info">Koneksi alternatif memakai infrastruktur pengembang. Untuk terus menggunakannya, tetap berlangganan kanal dengan setidaknya satu akun Anda.</string>
     <string name="NM_WSB_SuspendOnVpn">Jeda saat VPN aktif</string>

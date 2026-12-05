@@ -982,7 +982,7 @@
     <string name="NM_WSB_Status_Off">متوقف</string>
     <string name="NM_WSB_Status_Starting">جارٍ الاتصال…</string>
     <string name="NM_WSB_Status_VpnSuspended">متوقف مؤقتًا: VPN نشط</string>
-    <string name="NM_WSB_Subscribe_Button">الاشتراك في @NimarkoProject</string>
+    <string name="NM_WSB_Subscribe_Button">الاشتراك في @SourceForging</string>
     <string name="NM_WSB_Subscribe_Header">يلزم الاشتراك</string>
     <string name="NM_WSB_Subscribe_Info">يعمل الاتصال البديل على بنية المطوّر التحتية. لمواصلة استخدامه، ابق مشتركًا في القناة من حساب واحد على الأقل.</string>
     <string name="NM_WSB_SuspendOnVpn">الإيقاف المؤقت عند استخدام VPN</string>

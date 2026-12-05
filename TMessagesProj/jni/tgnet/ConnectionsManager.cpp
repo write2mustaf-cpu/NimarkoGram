@@ -1538,9 +1538,19 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
                             allowInitConnection = false;
                             isError = true;
                             static std::string sessionPasswordNeeded = "SESSION_PASSWORD_NEEDED";
+                            bool explicitAuthInvalidation =
+                                    implicitError->text.find("AUTH_KEY_UNREGISTERED") != std::string::npos ||
+                                    implicitError->text.find("AUTH_KEY_INVALID") != std::string::npos ||
+                                    implicitError->text.find("SESSION_REVOKED") != std::string::npos ||
+                                    implicitError->text.find("USER_DEACTIVATED") != std::string::npos;
 
                             if (implicitError->text.find(sessionPasswordNeeded) != std::string::npos) {
                                 //ignore this error
+                            } else if (!explicitAuthInvalidation) {
+                                // A bare 401 can be produced by a relay/proxy, a DC hiccup or a
+                                // transient server-side authorization check. Never destroy the
+                                // local session unless the server names the key as invalid.
+                                if (LOGS_ENABLED) DEBUG_E("ignoring 401 without explicit auth invalidation: %s", implicitError->text.c_str());
                             } else if (datacenter->getDatacenterId() == currentDatacenterId || datacenter->getDatacenterId() == movingToDatacenterId) {
                                 if (request->connectionType & ConnectionTypeGeneric && currentUserId) {
                                     currentUserId = 0;

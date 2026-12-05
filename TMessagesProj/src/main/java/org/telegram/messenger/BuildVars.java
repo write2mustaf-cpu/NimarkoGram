@@ -31,6 +31,10 @@ public class BuildVars {
     public static int APP_ID = BuildConfig.TELEGRAM_API_ID;
     public static String APP_HASH = BuildConfig.TELEGRAM_API_HASH;
 
+    public static boolean isApiConfigured() {
+        return APP_ID > 0 && APP_HASH != null && APP_HASH.matches("[0-9a-fA-F]{32}");
+    }
+
     public static String SAFETYNET_KEY = BuildConfig.GOOGLE_SAFETYNET_KEY;
     public static String PLAYSTORE_APP_URL = "https://play.google.com/store/apps/details?id=org.telegram.messenger";
     public static String HUAWEI_STORE_URL = "https://appgallery.huawei.com/app/C101184875";
