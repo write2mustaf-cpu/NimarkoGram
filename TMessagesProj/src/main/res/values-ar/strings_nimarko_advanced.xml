@@ -86,6 +86,8 @@
     <string name="NM_ADV_EnableAll">تفعيل الكل</string>
     <string name="NM_ADV_DisableAll">تعطيل الكل</string>
     <string name="NM_ADV_SummaryCount">%1$d من %2$d مفعّل</string>
+    <string name="NM_RichLink_Open">فتح الرابط</string>
+    <string name="NM_RichLink_Description">اضغط لفتح هذا الرابط</string>
     <string name="NM_ADV_PreviewChat">معاينة شكل المحادثة</string>
     <string name="NM_ADV_ResetSection">إعادة القسم إلى الإعدادات الافتراضية</string>
     <string name="NM_ADV_EnabledCount">%1$d من %2$d خيار مفعّل</string>

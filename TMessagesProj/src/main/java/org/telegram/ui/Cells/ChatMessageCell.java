@@ -14823,7 +14823,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     }
 
     public void drawMessageText(Canvas canvas) {
-        if (currentMessageObject == null || currentMessageObject.isSponsored()) {
+        if (currentMessageObject == null || currentMessageObject.isSponsored() || currentMessageObject.nimarkoRichPreview) {
             return;
         }
         if (transitionParams.animateExpandedQuotes && delegate != null) {

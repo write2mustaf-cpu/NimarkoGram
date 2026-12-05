@@ -49,6 +49,7 @@ import android.text.style.RelativeSizeSpan;
 import android.text.style.URLSpan;
 import android.text.util.Linkify;
 import android.util.Base64;
+import android.util.Patterns;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -138,6 +139,7 @@ import java.util.regex.Pattern;
 import me.vkryl.core.BitwiseUtils;
 
 import app.nimarkogram.messenger.chats.filters.MessagesFilterHelper;
+import app.nimarkogram.messenger.preferences.advanced.AdvancedPrefs;
 public class MessageObject {
     private static final int MESSAGE_ID_RESERVED_BITS_MASK = 0x70000000;
     private static final int MESSAGE_ID_EPHEMERAL_BITS_MASK = 0x60000000;
@@ -2274,6 +2276,7 @@ public class MessageObject {
 
         currentAccount = accountNum;
         messageOwner = message;
+        nimarkoRichPreview = attachRichLinkPreview(message);
         widgetOwnerUserId = UserConfig.getInstance(accountNum).getClientUserId();
         replyMessageObject = replyToMessage;
         eventId = eid;
@@ -2298,6 +2301,9 @@ public class MessageObject {
         }
 
         updateMessageText(users, chats, sUsers, sChats);
+        if (nimarkoRichPreview) {
+            messageText = "";
+        }
         setType();
         if (generateLayout) {
             updateTranslation(false);
@@ -2342,6 +2348,71 @@ public class MessageObject {
         if (checkMediaExists) {
             checkMediaExistance();
         }
+    }
+
+    private static boolean attachRichLinkPreview(TLRPC.Message message) {
+        if (!AdvancedPrefs.chatsRichCards() || message == null || message.out || message.id == 0
+                || message.action != null || message.reply_markup != null || TextUtils.isEmpty(message.message)) {
+            return false;
+        }
+        if (message.media != null && !(message.media instanceof TLRPC.TL_messageMediaEmpty)
+                && !(message.media instanceof TLRPC.TL_messageMediaWebPage)) {
+            return false;
+        }
+        if (message.media instanceof TLRPC.TL_messageMediaWebPage
+                && ((TLRPC.TL_messageMediaWebPage) message.media).webpage != null) {
+            return false;
+        }
+        String text = message.message.trim();
+        if (text.length() > 2048 || !Patterns.WEB_URL.matcher(text).matches()) {
+            return false;
+        }
+        if (!text.startsWith("http://") && !text.startsWith("https://")) {
+            text = "https://" + text;
+        }
+        Uri uri = Uri.parse(text);
+        String host = uri.getHost();
+        if (TextUtils.isEmpty(host)) {
+            return false;
+        }
+        String path = uri.getPath();
+        String title = host;
+        if (!TextUtils.isEmpty(path) && path.length() > 1) {
+            String candidate = path.substring(1);
+            int slash = candidate.indexOf('/');
+            if (slash > 0) {
+                candidate = candidate.substring(0, slash);
+            }
+            if (!TextUtils.isEmpty(candidate)) {
+                title = candidate;
+            }
+        }
+
+        TLRPC.TL_webPage webpage = new TLRPC.TL_webPage();
+        webpage.url = text;
+        webpage.display_url = text;
+        webpage.site_name = host;
+        webpage.title = title;
+        webpage.description = LocaleController.getString(R.string.NM_RichLink_Description);
+        webpage.type = "article";
+        webpage.flags = 1 | 2 | 4 | 8;
+        TLRPC.TL_messageMediaWebPage media = new TLRPC.TL_messageMediaWebPage();
+        media.webpage = webpage;
+        message.media = media;
+
+        if (AdvancedPrefs.chatCardButtons()) {
+            TL_keyboard.TL_inlineButtonTypeUrl urlType = new TL_keyboard.TL_inlineButtonTypeUrl();
+            urlType.url = text;
+            TL_keyboard.TL_keyboardInlineButton button = new TL_keyboard.TL_keyboardInlineButton();
+            button.text = LocaleController.getString(R.string.NM_RichLink_Open);
+            button.type = urlType;
+            TL_keyboard.TL_keyboardInlineButtonRow row = new TL_keyboard.TL_keyboardInlineButtonRow();
+            row.buttons.add(button);
+            TLRPC.TL_replyInlineMarkup markup = new TLRPC.TL_replyInlineMarkup();
+            markup.rows.add(row);
+            message.reply_markup = markup;
+        }
+        return true;
     }
 
     protected void checkBigAnimatedEmoji() {
@@ -4110,6 +4181,7 @@ public class MessageObject {
     }
 
     public boolean linksHidden;
+    public boolean nimarkoRichPreview;
     private boolean textLinksHidden;
 
     public boolean shouldHideLinks() {

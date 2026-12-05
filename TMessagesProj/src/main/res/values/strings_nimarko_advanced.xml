@@ -300,6 +300,8 @@
     <string name="NM_ADV_EnableAll">Enable all</string>
     <string name="NM_ADV_DisableAll">Disable all</string>
     <string name="NM_ADV_SummaryCount">%1$d of %2$d enabled</string>
+    <string name="NM_RichLink_Open">Open link</string>
+    <string name="NM_RichLink_Description">Tap to open this link</string>
     <string name="NM_ADV_PreviewChat">Preview chat appearance</string>
     <string name="NM_ADV_ResetSection">Reset section to defaults</string>
     <string name="NM_ADV_EnabledCount">%1$d of %2$d options enabled</string>
