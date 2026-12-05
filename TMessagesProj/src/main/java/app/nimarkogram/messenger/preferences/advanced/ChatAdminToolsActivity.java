@@ -12,6 +12,7 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ChannelAdminLogActivity;
 import org.telegram.messenger.ChatObject;
 import org.telegram.ui.ChatActivity;
@@ -106,9 +107,11 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
                 return;
             }
             case 2: {
+                TLRPC.Chat chat = getMessagesController().getChat(chatId);
                 Bundle args = new Bundle();
                 args.putLong("chat_id", chatId);
-                args.putInt("type", ChatUsersActivity.TYPE_BANNED);
+                args.putInt("type", chat != null && ChatObject.isChannel(chat)
+                        ? ChatUsersActivity.TYPE_BANNED : ChatUsersActivity.TYPE_KICKED);
                 presentFragment(new ChatUsersActivity(args));
                 return;
             }
@@ -146,14 +149,12 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
                 return;
             }
             case 8:
-                AndroidUtilities.addToClipboard(String.valueOf(chatId));
-                Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+                copyAndToast(String.valueOf(chatId));
                 return;
             case 9: {
                 TLRPC.Chat chat = getMessagesController().getChat(chatId);
                 if (chat != null && !TextUtils.isEmpty(chat.username)) {
-                    AndroidUtilities.addToClipboard("https://t.me/" + chat.username);
-                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+                    copyAndToast("https://t.me/" + chat.username);
                 }
                 return;
             }
@@ -169,16 +170,14 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
             case 11: {
                 TLRPC.Chat chat = getMessagesController().getChat(chatId);
                 if (chat != null && !TextUtils.isEmpty(chat.username)) {
-                    AndroidUtilities.addToClipboard("@" + chat.username);
-                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+                    copyAndToast("@" + chat.username);
                 }
                 return;
             }
             case 12: {
                 TLRPC.Chat chat = getMessagesController().getChat(chatId);
                 if (chat != null && !TextUtils.isEmpty(chat.title)) {
-                    AndroidUtilities.addToClipboard(chat.title);
-                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+                    copyAndToast(chat.title);
                 }
                 return;
             }
@@ -186,8 +185,7 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
                 copyInviteLink();
                 return;
             case 14:
-                AndroidUtilities.addToClipboard(buildChatInfo());
-                Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+                copyAndToast(buildChatInfo());
                 return;
             case 15:
                 shareChatInfo();
@@ -199,12 +197,7 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
                 confirmRevokeInvite();
                 return;
             case -100:
-                for (AdvancedSettings.Option option : options) {
-                    option.set(option.defaultValue);
-                }
-                if (listView != null && listView.adapter != null) {
-                    listView.adapter.update(true);
-                }
+                confirmResetOptions();
                 return;
         }
         int index = item.id - 1000;
@@ -216,6 +209,33 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         option.set(value);
         item.checked = value;
         SettingsHelper.updateCheckState(view, value);
+    }
+
+    private void copyAndToast(String text) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        AndroidUtilities.addToClipboard(text);
+        Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+    }
+
+    private void confirmResetOptions() {
+        if (getParentActivity() == null || options.isEmpty()) {
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(LocaleController.getString(R.string.NM_ADV_ResetSection));
+        builder.setMessage(LocaleController.formatString(R.string.NM_ADV_ResetSectionConfirm, options.size()));
+        builder.setPositiveButton(LocaleController.getString(R.string.NM_ADV_ResetSection), (dialog, which) -> {
+            for (AdvancedSettings.Option option : options) {
+                option.set(option.defaultValue);
+            }
+            if (listView != null && listView.adapter != null) {
+                listView.adapter.update(true);
+            }
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        showDialog(builder.create());
     }
 
     private String buildChatInfo() {
@@ -279,25 +299,15 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
             if (getParentActivity() == null) {
                 return;
             }
-            if (!(response instanceof TLRPC.TL_chatInviteExported)) {
+            if (error == null && response instanceof TLRPC.TL_chatInviteExported) {
+                TLRPC.ChatFull info = getMessagesController().getChatFull(chatId);
+                if (info != null) {
+                    info.exported_invite = (TLRPC.TL_chatInviteExported) response;
+                }
+                Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeDone, Toast.LENGTH_SHORT).show();
+            } else {
                 Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeFailed, Toast.LENGTH_SHORT).show();
-                return;
             }
-            String link = ((TLRPC.TL_chatInviteExported) response).link;
-            TLRPC.TL_messages_editExportedChatInvite edit = new TLRPC.TL_messages_editExportedChatInvite();
-            edit.peer = peer;
-            edit.link = link;
-            edit.revoked = true;
-            getConnectionsManager().sendRequest(edit, (revoked, revokeError) -> AndroidUtilities.runOnUIThread(() -> {
-                if (getParentActivity() == null) {
-                    return;
-                }
-                if (revokeError == null) {
-                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeDone, Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeFailed, Toast.LENGTH_SHORT).show();
-                }
-            }));
         }));
     }
 
