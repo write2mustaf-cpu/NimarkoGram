@@ -264,6 +264,9 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
     }
 
     private void revokeInviteLink() {
+        if (getParentActivity() == null) {
+            return;
+        }
         TLRPC.InputPeer peer = getMessagesController().getInputPeer(chatId);
         if (peer == null) {
             Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeFailed, Toast.LENGTH_SHORT).show();
@@ -271,6 +274,7 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         }
         TLRPC.TL_messages_exportChatInvite export = new TLRPC.TL_messages_exportChatInvite();
         export.peer = peer;
+        export.legacy_revoke_permanent = true;
         getConnectionsManager().sendRequest(export, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             if (getParentActivity() == null) {
                 return;
@@ -298,6 +302,9 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
     }
 
     private void copyInviteLink() {
+        if (getParentActivity() == null) {
+            return;
+        }
         TLRPC.InputPeer peer = getMessagesController().getInputPeer(chatId);
         if (peer == null) {
             Toast.makeText(getParentActivity(), R.string.NM_ADMIN_InviteFailed, Toast.LENGTH_SHORT).show();

@@ -30,6 +30,7 @@ import java.io.File;
 import java.text.Normalizer;
 
 import app.nimarkogram.messenger.AppConfig;
+import app.nimarkogram.messenger.preferences.advanced.AdvancedSettings;
 import app.nimarkogram.messenger.distribution.ClientPlugins;
 
 final class SettingsSearchIndex {
@@ -56,6 +57,18 @@ final class SettingsSearchIndex {
     static final int SCREEN_MESSAGE_MENU_ORDER = 20;
     static final int SCREEN_WHITELIST = 21;
     static final int SCREEN_PLUGIN_SETTINGS = 22;
+    static final int SCREEN_ADV_PRESETS = 23;
+    static final int SCREEN_ADV_BACKUP = 24;
+    static final int SCREEN_ADV_ACCOUNT = 25;
+    static final int SCREEN_ADV_CHATS = 26;
+    static final int SCREEN_ADV_PRIVACY = 27;
+    static final int SCREEN_ADV_NOTIFICATIONS = 28;
+    static final int SCREEN_ADV_DATA = 29;
+    static final int SCREEN_ADV_FOLDERS = 30;
+    static final int SCREEN_ADV_DEVICES = 31;
+    static final int SCREEN_ADV_POWER = 32;
+    static final int SCREEN_ADV_LANGUAGE = 33;
+    static final int SCREEN_ADV_ADMIN = 34;
     static final int ACTION_UPDATES = 100;
     static final int ACTION_SOURCE = 101;
     static final int ACTION_RESTART = 102;
@@ -179,6 +192,20 @@ final class SettingsSearchIndex {
                 R.drawable.msg_search_solar);
         page(entries, guid, SCREEN_ADVANCED, R.string.NM_SettingsAdvanced, R.string.NM_SettingsSummaryAdvanced,
                 R.drawable.msg_log_solar);
+        pageRow(entries, guid, SCREEN_ADV_PRESETS, R.string.NM_ADV_PresetsTitle, R.drawable.msg_speed_solar,
+                R.string.NM_ADV_Title, 0);
+        pageRow(entries, guid, SCREEN_ADV_BACKUP, R.string.NM_ADV_BackupTitle, R.drawable.msg_copy_solar,
+                R.string.NM_ADV_Title, 0);
+        advancedRows(entries, guid, SCREEN_ADV_ACCOUNT, AdvancedSettings.Section.ACCOUNT);
+        advancedRows(entries, guid, SCREEN_ADV_CHATS, AdvancedSettings.Section.CHATS);
+        advancedRows(entries, guid, SCREEN_ADV_PRIVACY, AdvancedSettings.Section.PRIVACY);
+        advancedRows(entries, guid, SCREEN_ADV_NOTIFICATIONS, AdvancedSettings.Section.NOTIFICATIONS);
+        advancedRows(entries, guid, SCREEN_ADV_DATA, AdvancedSettings.Section.DATA);
+        advancedRows(entries, guid, SCREEN_ADV_FOLDERS, AdvancedSettings.Section.FOLDERS);
+        advancedRows(entries, guid, SCREEN_ADV_DEVICES, AdvancedSettings.Section.DEVICES);
+        advancedRows(entries, guid, SCREEN_ADV_POWER, AdvancedSettings.Section.POWER);
+        advancedRows(entries, guid, SCREEN_ADV_LANGUAGE, AdvancedSettings.Section.LANGUAGE);
+        advancedRows(entries, guid, SCREEN_ADV_ADMIN, AdvancedSettings.Section.ADMIN);
         page(entries, guid, ACTION_UPDATES, R.string.UP_CheckForUpdates, R.string.NM_SettingsSummaryUpdates,
                 R.drawable.msg_info_solar);
         page(entries, guid, ACTION_SOURCE, R.string.NM_HUB_SourceCode, R.string.NM_SettingsSummarySource,
@@ -611,6 +638,14 @@ final class SettingsSearchIndex {
             }
         }
         return result;
+    }
+
+    private static void advancedRows(ArrayList<Entry> entries, int[] guid, int screen, AdvancedSettings.Section section) {
+        int itemId = 1;
+        for (AdvancedSettings.Option option : AdvancedSettings.options(section)) {
+            row(entries, guid, screen, itemId++, option.titleRes, option.descRes, option.iconRes,
+                    R.string.NM_ADV_Title, AdvancedSettings.titleRes(section));
+        }
     }
 
     private static void addPrivacyPage(ArrayList<Entry> entries, int[] guid) {

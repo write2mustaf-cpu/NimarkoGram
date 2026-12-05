@@ -127,6 +127,9 @@ public class AboutPreferencesActivity extends BasePreferencesActivity {
     }
 
     private void openEmail(String address) {
+        if (getParentActivity() == null) {
+            return;
+        }
         try {
             Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + address));
             getParentActivity().startActivity(intent);
@@ -136,11 +139,17 @@ public class AboutPreferencesActivity extends BasePreferencesActivity {
     }
 
     private void copy(String value) {
+        if (getContext() == null) {
+            return;
+        }
         AndroidUtilities.addToClipboard(value);
         Toast.makeText(getContext(), R.string.NM_ABOUT_Copied, Toast.LENGTH_SHORT).show();
     }
 
     private void shareApp() {
+        if (getParentActivity() == null) {
+            return;
+        }
         try {
             Intent intent = new Intent(Intent.ACTION_SEND);
             intent.setType("text/plain");

@@ -387,6 +387,42 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
             case SettingsSearchIndex.SCREEN_ADVANCED:
                 fragment = new DebugPreferencesActivity();
                 break;
+            case SettingsSearchIndex.SCREEN_ADV_PRESETS:
+                fragment = new AdvancedPresetsActivity();
+                break;
+            case SettingsSearchIndex.SCREEN_ADV_BACKUP:
+                fragment = new AdvancedBackupActivity();
+                break;
+            case SettingsSearchIndex.SCREEN_ADV_ACCOUNT:
+                fragment = new AdvancedSettingsActivity(AdvancedSettings.Section.ACCOUNT);
+                break;
+            case SettingsSearchIndex.SCREEN_ADV_CHATS:
+                fragment = new AdvancedSettingsActivity(AdvancedSettings.Section.CHATS);
+                break;
+            case SettingsSearchIndex.SCREEN_ADV_PRIVACY:
+                fragment = new AdvancedSettingsActivity(AdvancedSettings.Section.PRIVACY);
+                break;
+            case SettingsSearchIndex.SCREEN_ADV_NOTIFICATIONS:
+                fragment = new AdvancedSettingsActivity(AdvancedSettings.Section.NOTIFICATIONS);
+                break;
+            case SettingsSearchIndex.SCREEN_ADV_DATA:
+                fragment = new AdvancedSettingsActivity(AdvancedSettings.Section.DATA);
+                break;
+            case SettingsSearchIndex.SCREEN_ADV_FOLDERS:
+                fragment = new AdvancedSettingsActivity(AdvancedSettings.Section.FOLDERS);
+                break;
+            case SettingsSearchIndex.SCREEN_ADV_DEVICES:
+                fragment = new AdvancedSettingsActivity(AdvancedSettings.Section.DEVICES);
+                break;
+            case SettingsSearchIndex.SCREEN_ADV_POWER:
+                fragment = new AdvancedSettingsActivity(AdvancedSettings.Section.POWER);
+                break;
+            case SettingsSearchIndex.SCREEN_ADV_LANGUAGE:
+                fragment = new AdvancedSettingsActivity(AdvancedSettings.Section.LANGUAGE);
+                break;
+            case SettingsSearchIndex.SCREEN_ADV_ADMIN:
+                fragment = new AdvancedSettingsActivity(AdvancedSettings.Section.ADMIN);
+                break;
             case SettingsSearchIndex.SCREEN_FOLDERS:
                 fragment = new FoldersPreferencesActivity();
                 break;
