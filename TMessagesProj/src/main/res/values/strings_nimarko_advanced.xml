@@ -327,6 +327,10 @@
     <string name="NM_ADMIN_TypeSupergroup">Supergroup</string>
     <string name="NM_ADMIN_TypeChannel">Channel</string>
     <string name="NM_ADMIN_ConfirmDeleteMessage">Delete the selected messages and apply the moderation actions to the selected members?</string>
+    <string name="NM_ADMIN_RevokeInvite">Revoke invite link</string>
+    <string name="NM_ADMIN_RevokeInviteMessage">The current invite link will stop working. A new link may be created automatically.</string>
+    <string name="NM_ADMIN_RevokeDone">Invite link revoked</string>
+    <string name="NM_ADMIN_RevokeFailed">Could not revoke the invite link</string>
     <string name="NM_ADMIN_Title">Administration</string>
     <string name="NM_ADMIN_Administrators">Administrators</string>
     <string name="NM_ADMIN_Banned">Banned and restricted users</string>

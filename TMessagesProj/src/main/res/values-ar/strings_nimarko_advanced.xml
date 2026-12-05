@@ -113,6 +113,10 @@
     <string name="NM_ADMIN_TypeSupergroup">مجموعة فائقة</string>
     <string name="NM_ADMIN_TypeChannel">قناة</string>
     <string name="NM_ADMIN_ConfirmDeleteMessage">هل تريد حذف الرسائل المحددة وتطبيق إجراءات الإدارة على الأعضاء المحددين؟</string>
+    <string name="NM_ADMIN_RevokeInvite">إلغاء رابط الدعوة</string>
+    <string name="NM_ADMIN_RevokeInviteMessage">سيتوقف رابط الدعوة الحالي عن العمل، وقد يُنشأ رابط جديد تلقائياً.</string>
+    <string name="NM_ADMIN_RevokeDone">تم إلغاء رابط الدعوة</string>
+    <string name="NM_ADMIN_RevokeFailed">تعذّر إلغاء رابط الدعوة</string>
     <string name="NM_ADMIN_Title">الإدارة</string>
     <string name="NM_ADMIN_Administrators">المشرفون</string>
     <string name="NM_ADMIN_Banned">المحظورون والمقيّدون</string>

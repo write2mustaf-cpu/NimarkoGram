@@ -17,6 +17,7 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.ChatEditActivity;
 import org.telegram.ui.ChatUsersActivity;
+import org.telegram.ui.Components.AlertsCreator;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.ManageLinksActivity;
@@ -74,6 +75,7 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         }
         if (chat != null && ChatObject.canAddUsers(chat)) {
             items.add(UItem.asButton(13, R.drawable.msg_link_2_solar, LocaleController.getString(R.string.NM_ADMIN_CopyInvite)));
+            items.add(UItem.asButton(17, R.drawable.msg_delete_solar, LocaleController.getString(R.string.NM_ADMIN_RevokeInvite)));
         }
         if (info != null && info.linked_chat_id != 0) {
             items.add(UItem.asButton(10, R.drawable.msg_discussion_solar, LocaleController.getString(R.string.NM_ADMIN_Discussion)));
@@ -193,6 +195,9 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
             case 16:
                 presentFragment(ChatActivity.of(chatId));
                 return;
+            case 17:
+                confirmRevokeInvite();
+                return;
             case -100:
                 for (AdvancedSettings.Option option : options) {
                     option.set(option.defaultValue);
@@ -249,6 +254,47 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         intent.putExtra(Intent.EXTRA_SUBJECT, LocaleController.getString(R.string.NM_ADMIN_ShareSubject));
         intent.putExtra(Intent.EXTRA_TEXT, buildChatInfo());
         getParentActivity().startActivity(Intent.createChooser(intent, LocaleController.getString(R.string.NM_ADMIN_ShareChat)));
+    }
+
+    private void confirmRevokeInvite() {
+        AlertsCreator.showSimpleConfirmAlert(this,
+                LocaleController.getString(R.string.NM_ADMIN_RevokeInvite),
+                LocaleController.getString(R.string.NM_ADMIN_RevokeInviteMessage),
+                LocaleController.getString(R.string.RevokeLink), true, this::revokeInviteLink);
+    }
+
+    private void revokeInviteLink() {
+        TLRPC.InputPeer peer = getMessagesController().getInputPeer(chatId);
+        if (peer == null) {
+            Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeFailed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        TLRPC.TL_messages_exportChatInvite export = new TLRPC.TL_messages_exportChatInvite();
+        export.peer = peer;
+        getConnectionsManager().sendRequest(export, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (getParentActivity() == null) {
+                return;
+            }
+            if (!(response instanceof TLRPC.TL_chatInviteExported)) {
+                Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeFailed, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String link = ((TLRPC.TL_chatInviteExported) response).link;
+            TLRPC.TL_messages_editExportedChatInvite edit = new TLRPC.TL_messages_editExportedChatInvite();
+            edit.peer = peer;
+            edit.link = link;
+            edit.revoked = true;
+            getConnectionsManager().sendRequest(edit, (revoked, revokeError) -> AndroidUtilities.runOnUIThread(() -> {
+                if (getParentActivity() == null) {
+                    return;
+                }
+                if (revokeError == null) {
+                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeDone, Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeFailed, Toast.LENGTH_SHORT).show();
+                }
+            }));
+        }));
     }
 
     private void copyInviteLink() {
