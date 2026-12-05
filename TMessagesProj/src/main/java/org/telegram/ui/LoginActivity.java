@@ -3105,6 +3105,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         @Override
         public void onCancelPressed() {
             nextPressed = false;
+            sendCodeAttempt = 0;
+            sendCodeGeneration++;
+            cancelSendCodeTimeout();
         }
 
         @Override
@@ -3129,7 +3132,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             if (getParentActivity() == null || nextPressed || isRequestingFirebaseSms) {
                 return;
             }
-
+            if (phoneNumberConfirmView != null && currentViewNum == VIEW_PHONE_INPUT) {
+                phoneNumberConfirmView.fabButton.callOnClick();
+                return;
+            }
 
             TelephonyManager tm = (TelephonyManager) ApplicationLoader.applicationContext.getSystemService(Context.TELEPHONY_SERVICE);
             if (BuildVars.DEBUG_VERSION) {
@@ -3169,7 +3175,12 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                     showNumberConfirmation(code);
                     return;
                 }
-            } else confirmedNumber = false;
+            } else {
+                confirmedNumber = false;
+                sendCodeAttempt = 0;
+                sendCodeGeneration++;
+                cancelSendCodeTimeout();
+            }
 
 
             if (phoneNumberConfirmView != null) {
