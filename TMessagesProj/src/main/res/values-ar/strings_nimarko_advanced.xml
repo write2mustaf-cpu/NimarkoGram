@@ -88,6 +88,8 @@
     <string name="NM_ADMIN_Title">الإدارة</string>
     <string name="NM_ADMIN_Administrators">المشرفون</string>
     <string name="NM_ADMIN_Banned">المحظورون والمقيّدون</string>
+    <string name="NM_ADMIN_Members">الأعضاء</string>
+    <string name="NM_ADMIN_Statistics">الإحصائيات</string>
     <string name="NM_ADMIN_Log">الإجراءات الأخيرة</string>
     <string name="NM_ADMIN_Links">روابط الدعوة</string>
     <string name="NM_ADMIN_Permissions">صلاحيات المشرفين</string>

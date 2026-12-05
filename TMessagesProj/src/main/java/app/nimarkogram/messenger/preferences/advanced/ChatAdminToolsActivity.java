@@ -14,6 +14,7 @@ import org.telegram.ui.ChatUsersActivity;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.ManageLinksActivity;
+import org.telegram.ui.StatisticActivity;
 
 import java.util.ArrayList;
 
@@ -43,9 +44,14 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
 
         items.add(UItem.asButton(1, R.drawable.msg_admins_solar, LocaleController.getString(R.string.NM_ADMIN_Administrators)));
         items.add(UItem.asButton(2, R.drawable.msg_user_remove_solar, LocaleController.getString(R.string.NM_ADMIN_Banned)));
+        items.add(UItem.asButton(6, R.drawable.msg_groups_solar, LocaleController.getString(R.string.NM_ADMIN_Members)));
         items.add(UItem.asButton(3, R.drawable.msg_log_solar, LocaleController.getString(R.string.NM_ADMIN_Log)));
         items.add(UItem.asButton(4, R.drawable.msg_link_2_solar, LocaleController.getString(R.string.NM_ADMIN_Links)));
         items.add(UItem.asButton(5, R.drawable.msg_settings_solar, LocaleController.getString(R.string.NM_ADMIN_Permissions)));
+        final TLRPC.ChatFull info = getMessagesController().getChatFull(chatId);
+        if (info != null && info.can_view_stats) {
+            items.add(UItem.asButton(7, R.drawable.msg_stats_solar, LocaleController.getString(R.string.NM_ADMIN_Statistics)));
+        }
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.NM_ADV_SectionAdmin)));
@@ -92,6 +98,19 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
                 Bundle args = new Bundle();
                 args.putLong("chat_id", chatId);
                 presentFragment(new ChatEditActivity(args));
+                return;
+            }
+            case 6: {
+                Bundle args = new Bundle();
+                args.putLong("chat_id", chatId);
+                args.putInt("type", ChatUsersActivity.TYPE_USERS);
+                presentFragment(new ChatUsersActivity(args));
+                return;
+            }
+            case 7: {
+                Bundle args = new Bundle();
+                args.putLong("chat_id", chatId);
+                presentFragment(new StatisticActivity(args));
                 return;
             }
             case -100:

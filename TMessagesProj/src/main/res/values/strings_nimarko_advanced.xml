@@ -302,6 +302,8 @@
     <string name="NM_ADMIN_Title">Administration</string>
     <string name="NM_ADMIN_Administrators">Administrators</string>
     <string name="NM_ADMIN_Banned">Banned and restricted users</string>
+    <string name="NM_ADMIN_Members">Members</string>
+    <string name="NM_ADMIN_Statistics">Statistics</string>
     <string name="NM_ADMIN_Log">Recent actions</string>
     <string name="NM_ADMIN_Links">Invite links</string>
     <string name="NM_ADMIN_Permissions">Admin permissions</string>

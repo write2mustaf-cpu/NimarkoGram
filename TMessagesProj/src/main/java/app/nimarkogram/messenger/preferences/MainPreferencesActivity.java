@@ -67,7 +67,7 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
     public static final int ID_ADV_POWER      = 47;
     public static final int ID_ADV_LANGUAGE   = 48;
 
-    private static final String SOURCE_REPOSITORY_URL = "https://github.com/Ettacent/NimarkoGram";
+    private static final String SOURCE_REPOSITORY_URL = "https://github.com/write2mustaf-cpu/NimarkoGram";
     private static final int SEARCH_MENU_ID = 1000;
 
     private ActionBarMenuItem searchItem;
