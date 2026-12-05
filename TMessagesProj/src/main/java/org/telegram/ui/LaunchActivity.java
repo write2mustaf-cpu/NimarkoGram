@@ -8571,6 +8571,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     private boolean isNimarkoProtectedScreenVisible() {
+        if (app.nimarkogram.messenger.preferences.advanced.AdvancedPrefs.get("priv_anti_screenshot", false)) {
+            return true;
+        }
         try {
             BaseFragment fragment = actionBarLayout != null ? actionBarLayout.getLastFragment() : null;
             if (fragment instanceof ChatActivity) {

@@ -160,6 +160,12 @@ public final class AdvancedSettings {
             @Override
             public void set(boolean value) {
                 set.accept(value);
+                if ("priv_anti_screenshot".equals(key) || "priv_screen_capture".equals(key)) {
+                    try {
+                        org.telegram.ui.LaunchActivity.invalidateNimarkoSecureFlag();
+                    } catch (Throwable ignored) {
+                    }
+                }
             }
         }));
     }
@@ -335,7 +341,8 @@ public final class AdvancedSettings {
         addPref(s, "priv_hide_notification_text", R.string.NM_ADV_PrivHideNotificationText, 0, R.drawable.msg_notifications_solar, false);
         addPref(s, "priv_block_unknown_calls", R.string.NM_ADV_PrivBlockUnknownCalls, 0, R.drawable.msg_calls_solar, false);
         addPref(s, "priv_lock_background", R.string.NM_ADV_PrivLockBackground, 0, R.drawable.msg_secret_solar, false);
-        addPref(s, "priv_hide_forward", R.string.NM_ADV_PrivHideForward, 0, R.drawable.forwards_solar, false);
+        addApp(s, "priv_hide_forward", R.string.NM_ADV_PrivHideForward, 0, R.drawable.forwards_solar,
+                () -> AppConfig.forwardWithoutAuthor, AppConfig::toggleForwardWithoutAuthor);
     }
 
     private static void registerNotifications() {
