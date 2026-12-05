@@ -42,14 +42,15 @@ public final class AdvancedSettings {
         public final boolean defaultValue;
         private final Binding binding;
 
-        private Option(String key, Section section, int titleRes, int descRes, int iconRes, Binding binding) {
+        private Option(String key, Section section, int titleRes, int descRes, int iconRes,
+                       boolean defaultValue, Binding binding) {
             this.key = key;
             this.section = section;
             this.titleRes = titleRes;
             this.descRes = descRes;
             this.iconRes = iconRes;
             this.binding = binding;
-            this.defaultValue = binding.get();
+            this.defaultValue = defaultValue;
         }
 
         public boolean get() {
@@ -138,8 +139,19 @@ public final class AdvancedSettings {
         return R.string.NM_ADV_OpenDesc;
     }
 
-    private static void add(Section section, String key, int titleRes, int descRes, int iconRes, BooleanSupplier get, Consumer<Boolean> set) {
-        BY_SECTION.get(section).add(new Option(key, section, titleRes, descRes, iconRes, new Binding() {
+    private static boolean snapshotDefault(String key, boolean fallback) {
+        android.content.SharedPreferences prefs = AppConfig.getPreferences();
+        String defaultKey = "_nimarko_adv_default_" + key;
+        if (!prefs.contains(defaultKey)) {
+            prefs.edit().putBoolean(defaultKey, fallback).apply();
+            return fallback;
+        }
+        return prefs.getBoolean(defaultKey, fallback);
+    }
+
+    private static void add(Section section, String key, int titleRes, int descRes, int iconRes,
+                            boolean defaultValue, BooleanSupplier get, Consumer<Boolean> set) {
+        BY_SECTION.get(section).add(new Option(key, section, titleRes, descRes, iconRes, defaultValue, new Binding() {
             @Override
             public boolean get() {
                 return get.getAsBoolean();
@@ -153,13 +165,13 @@ public final class AdvancedSettings {
     }
 
     private static void addPref(Section section, String key, int titleRes, int descRes, int iconRes, boolean def) {
-        add(section, key, titleRes, descRes, iconRes,
+        add(section, key, titleRes, descRes, iconRes, def,
                 () -> AppConfig.getPreferences().getBoolean(key, def),
                 value -> AppConfig.getEditor().putBoolean(key, value).apply());
     }
 
     private static void addApp(Section section, String key, int titleRes, int descRes, int iconRes, BooleanSupplier get, Runnable toggle) {
-        add(section, key, titleRes, descRes, iconRes, get, value -> {
+        add(section, key, titleRes, descRes, iconRes, snapshotDefault(key, get.getAsBoolean()), get, value -> {
             if (get.getAsBoolean() != value) {
                 toggle.run();
             }
@@ -167,14 +179,14 @@ public final class AdvancedSettings {
     }
 
     private static void addShared(Section section, String key, int titleRes, int descRes, int iconRes, BooleanSupplier get, Consumer<Boolean> set) {
-        add(section, key, titleRes, descRes, iconRes, get, value -> {
+        add(section, key, titleRes, descRes, iconRes, snapshotDefault(key, get.getAsBoolean()), get, value -> {
             set.accept(value);
             SharedConfig.saveConfig();
         });
     }
 
     private static void addLite(Section section, String key, int titleRes, int descRes, int iconRes, int flag) {
-        add(section, key, titleRes, descRes, iconRes,
+        add(section, key, titleRes, descRes, iconRes, snapshotDefault(key, LiteMode.isEnabledSetting(flag)),
                 () -> LiteMode.isEnabledSetting(flag),
                 value -> LiteMode.toggleFlag(flag, value));
     }

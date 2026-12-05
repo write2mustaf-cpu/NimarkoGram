@@ -363,6 +363,7 @@
     <string name="NM_ADMIN_RevokeInvite">Revoke invite link</string>
     <string name="NM_ADMIN_RevokeInviteMessage">The current invite link will stop working. A new link may be created automatically.</string>
     <string name="NM_ADMIN_RevokeDone">Invite link revoked</string>
+    <string name="NM_ADMIN_RevokeDoneCopied">New invite link copied</string>
     <string name="NM_ADMIN_RevokeFailed">Could not revoke the invite link</string>
     <string name="NM_ADMIN_Title">Administration</string>
     <string name="NM_ADMIN_Administrators">Administrators</string>

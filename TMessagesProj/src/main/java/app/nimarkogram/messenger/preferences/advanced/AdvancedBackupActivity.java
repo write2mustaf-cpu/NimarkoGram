@@ -31,6 +31,7 @@ import app.nimarkogram.messenger.preferences.BasePreferencesActivity;
 public class AdvancedBackupActivity extends BasePreferencesActivity {
 
     private static final String EXPORT_VERSION = "_nimarko_advanced_version";
+    private static final int CURRENT_EXPORT_VERSION = 1;
     private static final int REQ_EXPORT_FILE = 49901;
     private static final int REQ_IMPORT_FILE = 49902;
     private static final int MAX_BACKUP_BYTES = 1024 * 1024;
@@ -81,7 +82,7 @@ public class AdvancedBackupActivity extends BasePreferencesActivity {
     private String buildExportJson() {
         try {
             JSONObject json = new JSONObject();
-            json.put(EXPORT_VERSION, 1);
+            json.put(EXPORT_VERSION, CURRENT_EXPORT_VERSION);
             for (AdvancedSettings.Option option : AdvancedSettings.all()) {
                 json.put(option.key, option.get());
             }
@@ -253,13 +254,31 @@ public class AdvancedBackupActivity extends BasePreferencesActivity {
         }
     }
 
+    private boolean isSupportedVersion(JSONObject json) {
+        int version = json.optInt(EXPORT_VERSION, CURRENT_EXPORT_VERSION);
+        return version >= 1 && version <= CURRENT_EXPORT_VERSION;
+    }
+
+    private boolean isBooleanValue(JSONObject json, String key) {
+        Object value = json.opt(key);
+        if (value instanceof Boolean) {
+            return true;
+        }
+        return value instanceof String
+                && ("true".equalsIgnoreCase((String) value) || "false".equalsIgnoreCase((String) value));
+    }
+
     private int countMatching(String text) {
         try {
             JSONObject json = new JSONObject(text);
+            if (!isSupportedVersion(json)) {
+                return -1;
+            }
             int count = 0;
             Iterator<String> keys = json.keys();
             while (keys.hasNext()) {
-                if (AdvancedSettings.find(keys.next()) != null) {
+                String key = keys.next();
+                if (AdvancedSettings.find(key) != null && isBooleanValue(json, key)) {
                     count++;
                 }
             }
@@ -272,12 +291,15 @@ public class AdvancedBackupActivity extends BasePreferencesActivity {
     private int applyJson(String text) {
         try {
             JSONObject json = new JSONObject(text);
+            if (!isSupportedVersion(json)) {
+                return -1;
+            }
             int imported = 0;
             Iterator<String> keys = json.keys();
             while (keys.hasNext()) {
                 String key = keys.next();
                 AdvancedSettings.Option option = AdvancedSettings.find(key);
-                if (option != null) {
+                if (option != null && isBooleanValue(json, key)) {
                     option.set(json.optBoolean(key, option.get()));
                     imported++;
                 }

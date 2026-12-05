@@ -300,11 +300,17 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
                 return;
             }
             if (error == null && response instanceof TLRPC.TL_chatInviteExported) {
+                TLRPC.TL_chatInviteExported invite = (TLRPC.TL_chatInviteExported) response;
                 TLRPC.ChatFull info = getMessagesController().getChatFull(chatId);
                 if (info != null) {
-                    info.exported_invite = (TLRPC.TL_chatInviteExported) response;
+                    info.exported_invite = invite;
                 }
-                Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeDone, Toast.LENGTH_SHORT).show();
+                if (!TextUtils.isEmpty(invite.link)) {
+                    AndroidUtilities.addToClipboard(invite.link);
+                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeDoneCopied, Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeDone, Toast.LENGTH_SHORT).show();
+                }
             } else {
                 Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeFailed, Toast.LENGTH_SHORT).show();
             }
