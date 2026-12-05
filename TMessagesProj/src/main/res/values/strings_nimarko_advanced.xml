@@ -15,10 +15,16 @@
     <string name="NM_ADV_PresetNone">No matching settings were found</string>
     <string name="NM_ADV_BackupTitle">Advanced settings backup</string>
     <string name="NM_ADV_BackupSummary">Export or restore every advanced switch</string>
-    <string name="NM_ADV_BackupDesc">Copy all advanced switches as JSON, then restore them on this or another device. Only the advanced settings are included.</string>
+    <string name="NM_ADV_BackupDesc">Copy all advanced switches as JSON, or export them to a file. Restore them on this or another device. Only the advanced settings are included.</string>
     <string name="NM_ADV_BackupExport">Copy settings to clipboard</string>
     <string name="NM_ADV_BackupImport">Restore settings from clipboard</string>
     <string name="NM_ADV_BackupImportConfirm">This replaces every advanced switch with the values in the clipboard. Continue?</string>
+    <string name="NM_ADV_BackupExportFile">Export settings to file</string>
+    <string name="NM_ADV_BackupImportFile">Restore settings from file</string>
+    <string name="NM_ADV_BackupFileImportConfirm">This replaces every advanced switch with the values in the selected file. Continue?</string>
+    <string name="NM_ADV_BackupFileImportFailed">Could not read valid advanced settings from the file</string>
+    <string name="NM_ADV_BackupFileImportConfirmCount">This replaces %1$d advanced switches with the values in the selected file. Continue?</string>
+    <string name="NM_ADV_BackupFileExported">Advanced settings exported to file</string>
     <string name="NM_ADV_BackupReset">Reset advanced settings</string>
     <string name="NM_ADV_BackupExported">Advanced settings copied</string>
     <string name="NM_ADV_BackupImported">Restored %1$d settings</string>

@@ -15,10 +15,16 @@
     <string name="NM_ADV_PresetNone">لم يتم العثور على إعدادات مطابقة</string>
     <string name="NM_ADV_BackupTitle">نسخ احتياطي للإعدادات المتقدمة</string>
     <string name="NM_ADV_BackupSummary">تصدير أو استعادة كل المفاتيح المتقدمة</string>
-    <string name="NM_ADV_BackupDesc">انسخ جميع المفاتيح المتقدمة بصيغة JSON، ثم استعدها على هذا الجهاز أو جهاز آخر. تُضمَّن الإعدادات المتقدمة فقط.</string>
+    <string name="NM_ADV_BackupDesc">انسخ جميع المفاتيح المتقدمة بصيغة JSON، أو صدّرها إلى ملف. ثم استعدها على هذا الجهاز أو جهاز آخر. تُضمَّن الإعدادات المتقدمة فقط.</string>
     <string name="NM_ADV_BackupExport">نسخ الإعدادات إلى الحافظة</string>
     <string name="NM_ADV_BackupImport">استعادة الإعدادات من الحافظة</string>
     <string name="NM_ADV_BackupImportConfirm">سيتم استبدال جميع المفاتيح المتقدمة بالقيم الموجودة في الحافظة. هل تريد المتابعة؟</string>
+    <string name="NM_ADV_BackupExportFile">تصدير الإعدادات إلى ملف</string>
+    <string name="NM_ADV_BackupImportFile">استعادة الإعدادات من ملف</string>
+    <string name="NM_ADV_BackupFileImportConfirm">سيتم استبدال جميع المفاتيح المتقدمة بالقيم الموجودة في الملف المحدد. هل تريد المتابعة؟</string>
+    <string name="NM_ADV_BackupFileImportFailed">تعذّر قراءة إعدادات متقدمة صالحة من الملف</string>
+    <string name="NM_ADV_BackupFileImportConfirmCount">سيتم استبدال %1$d مفتاحاً متقدماً بالقيم الموجودة في الملف المحدد. هل تريد المتابعة؟</string>
+    <string name="NM_ADV_BackupFileExported">تم تصدير الإعدادات المتقدمة إلى ملف</string>
     <string name="NM_ADV_BackupReset">إعادة تعيين الإعدادات المتقدمة</string>
     <string name="NM_ADV_BackupExported">تم نسخ الإعدادات المتقدمة</string>
     <string name="NM_ADV_BackupImported">تمت استعادة %1$d إعداداً</string>
