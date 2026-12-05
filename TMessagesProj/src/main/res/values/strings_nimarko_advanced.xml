@@ -310,6 +310,10 @@
     <string name="NM_RichLink_Private">Private invite link</string>
     <string name="NM_ADMIN_CopyUsername">Copy username</string>
     <string name="NM_ADMIN_CopyTitle">Copy chat name</string>
+    <string name="NM_ADV_ResetAll">Reset all advanced settings</string>
+    <string name="NM_ADV_ResetAll_Desc">Restore every advanced option to its default value</string>
+    <string name="NM_ADMIN_CopyInvite">Copy invite link</string>
+    <string name="NM_ADMIN_InviteFailed">Could not copy the invite link</string>
     <string name="NM_ADMIN_Title">Administration</string>
     <string name="NM_ADMIN_Administrators">Administrators</string>
     <string name="NM_ADMIN_Banned">Banned and restricted users</string>

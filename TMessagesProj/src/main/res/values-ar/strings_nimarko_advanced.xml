@@ -96,6 +96,10 @@
     <string name="NM_RichLink_Private">رابط دعوة خاص</string>
     <string name="NM_ADMIN_CopyUsername">نسخ اسم المستخدم</string>
     <string name="NM_ADMIN_CopyTitle">نسخ اسم المحادثة</string>
+    <string name="NM_ADV_ResetAll">إعادة ضبط كل الإعدادات المتقدمة</string>
+    <string name="NM_ADV_ResetAll_Desc">استعادة كل خيار متقدم إلى قيمته الافتراضية</string>
+    <string name="NM_ADMIN_CopyInvite">نسخ رابط الدعوة</string>
+    <string name="NM_ADMIN_InviteFailed">تعذّر نسخ رابط الدعوة</string>
     <string name="NM_ADMIN_Title">الإدارة</string>
     <string name="NM_ADMIN_Administrators">المشرفون</string>
     <string name="NM_ADMIN_Banned">المحظورون والمقيّدون</string>

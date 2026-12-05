@@ -25,6 +25,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.ActionBarMenu;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.SettingsSearchCell;
@@ -57,6 +58,7 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
     public static final int ID_SOURCE_CODE    = 30;
     public static final int ID_ABOUT          = 49;
     public static final int ID_ADV_ADMIN      = 50;
+    public static final int ID_ADV_RESET      = 51;
     public static final int ID_ADV_ACCOUNT    = 40;
     public static final int ID_ADV_CHATS      = 41;
     public static final int ID_ADV_PRIVACY    = 42;
@@ -183,6 +185,8 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
         arrayList.add(advancedCategory(ID_ADV_POWER, AdvancedSettings.Section.POWER, "nimarko_adv_power"));
         arrayList.add(advancedCategory(ID_ADV_LANGUAGE, AdvancedSettings.Section.LANGUAGE, "nimarko_adv_language"));
         arrayList.add(advancedCategory(ID_ADV_ADMIN, AdvancedSettings.Section.ADMIN, "nimarko_adv_admin"));
+        arrayList.add(category(ID_ADV_RESET, IconBackgroundColors.RED,
+                R.drawable.msg_retry_solar, R.string.NM_ADV_ResetAll, R.string.NM_ADV_ResetAll_Desc, "nimarko_adv_reset"));
         arrayList.add(UItem.asShadow(null));
 
         arrayList.add(UItem.asHeader(LocaleController.getString(R.string.NM_SettingsSectionApp)));
@@ -199,6 +203,27 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
         arrayList.add(category(ID_RESTART, IconBackgroundColors.ORANGE_DEEP,
                 R.drawable.msg_retry_solar, R.string.NM_HUB_Restart, R.string.NM_SettingsSummaryRestart, "nimarko_restart"));
         arrayList.add(UItem.asShadow(null));
+    }
+
+    private void showResetAllDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(LocaleController.getString(R.string.NM_ADV_ResetAll));
+        builder.setMessage(LocaleController.getString(R.string.NM_ADV_ResetAll_Desc));
+        builder.setPositiveButton(LocaleController.getString(R.string.Reset), (dialog, which) -> {
+            for (AdvancedSettings.Section section : AdvancedSettings.Section.values()) {
+                for (AdvancedSettings.Option option : AdvancedSettings.options(section)) {
+                    option.set(option.defaultValue);
+                }
+            }
+            if (listView != null && listView.adapter != null) {
+                listView.adapter.update(true);
+            }
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        showDialog(builder.create());
     }
 
     private UItem advancedCategory(int id, AdvancedSettings.Section section, String alias) {
@@ -496,6 +521,9 @@ public class MainPreferencesActivity extends BasePreferencesActivity {
                 break;
             case ID_ADV_ADMIN:
                 presentFragment(new AdvancedSettingsActivity(AdvancedSettings.Section.ADMIN));
+                break;
+            case ID_ADV_RESET:
+                showResetAllDialog();
                 break;
             case ID_ABOUT:
                 presentFragment(new AboutPreferencesActivity());

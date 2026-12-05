@@ -12,6 +12,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ChannelAdminLogActivity;
+import org.telegram.messenger.ChatObject;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.ChatEditActivity;
 import org.telegram.ui.ChatUsersActivity;
@@ -63,6 +64,9 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         }
         if (chat != null && !TextUtils.isEmpty(chat.title)) {
             items.add(UItem.asButton(12, R.drawable.msg_copy_solar, LocaleController.getString(R.string.NM_ADMIN_CopyTitle)));
+        }
+        if (chat != null && ChatObject.canAddUsers(chat)) {
+            items.add(UItem.asButton(13, R.drawable.msg_link_2_solar, LocaleController.getString(R.string.NM_ADMIN_CopyInvite)));
         }
         if (info != null && info.linked_chat_id != 0) {
             items.add(UItem.asButton(10, R.drawable.msg_discussion_solar, LocaleController.getString(R.string.NM_ADMIN_Discussion)));
@@ -165,6 +169,9 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
                 }
                 return;
             }
+            case 13:
+                copyInviteLink();
+                return;
             case -100:
                 for (AdvancedSettings.Option option : options) {
                     option.set(option.defaultValue);
@@ -183,6 +190,22 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         option.set(value);
         item.checked = value;
         SettingsHelper.updateCheckState(view, value);
+    }
+
+    private void copyInviteLink() {
+        TLRPC.TL_messages_exportChatInvite req = new TLRPC.TL_messages_exportChatInvite();
+        req.peer = getMessagesController().getInputPeer(chatId);
+        getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (response instanceof TLRPC.TL_chatInviteExported) {
+                String link = ((TLRPC.TL_chatInviteExported) response).link;
+                if (!TextUtils.isEmpty(link)) {
+                    AndroidUtilities.addToClipboard(link);
+                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+            }
+            Toast.makeText(getParentActivity(), R.string.NM_ADMIN_InviteFailed, Toast.LENGTH_SHORT).show();
+        }));
     }
 
     @Override
