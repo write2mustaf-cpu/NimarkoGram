@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="NM_ADV_Title">Advanced settings</string>
+    <string name="NM_ADV_PresetsTitle">Advanced presets</string>
+    <string name="NM_ADV_PresetsSummary">Apply a performance or privacy profile</string>
+    <string name="NM_ADV_PresetsDesc">Apply a group of advanced switches at once. You can still change any switch afterwards.</string>
+    <string name="NM_ADV_PresetPerformance">Performance profile</string>
+    <string name="NM_ADV_PresetPerformanceDesc">Disable animations, autoplay and heavy effects to reduce battery and memory use.</string>
+    <string name="NM_ADV_PresetPrivacy">Privacy profile</string>
+    <string name="NM_ADV_PresetPrivacyDesc">Hide activity status and notification text, block screenshots and enable extra privacy protections.</string>
+    <string name="NM_ADV_PresetDefault">Default profile</string>
+    <string name="NM_ADV_PresetDefaultDesc">Restore every advanced switch to its default value.</string>
+    <string name="NM_ADV_PresetConfirm">Apply this profile? It will change multiple advanced switches.</string>
+    <string name="NM_ADV_PresetApplied">Applied %1$d settings</string>
+    <string name="NM_ADV_PresetNone">No matching settings were found</string>
     <string name="NM_ADV_BackupTitle">Advanced settings backup</string>
     <string name="NM_ADV_BackupSummary">Export or restore every advanced switch</string>
     <string name="NM_ADV_BackupDesc">Copy all advanced switches as JSON, then restore them on this or another device. Only the advanced settings are included.</string>

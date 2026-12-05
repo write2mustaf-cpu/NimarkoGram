@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="NM_ADV_Title">إعدادات متقدمة</string>
+    <string name="NM_ADV_PresetsTitle">إعدادات جاهزة متقدمة</string>
+    <string name="NM_ADV_PresetsSummary">تطبيق ملف أداء أو خصوصية</string>
+    <string name="NM_ADV_PresetsDesc">طبّق مجموعة من المفاتيح المتقدمة دفعة واحدة، ويمكنك تعديل أي مفتاح بعد ذلك.</string>
+    <string name="NM_ADV_PresetPerformance">ملف الأداء</string>
+    <string name="NM_ADV_PresetPerformanceDesc">تعطيل الحركات والتشغيل التلقائي والمؤثرات الثقيلة لتقليل البطارية والذاكرة.</string>
+    <string name="NM_ADV_PresetPrivacy">ملف الخصوصية</string>
+    <string name="NM_ADV_PresetPrivacyDesc">إخفاء حالة النشاط ونص الإشعارات، ومنع لقطات الشاشة، وتفعيل حمايات خصوصية إضافية.</string>
+    <string name="NM_ADV_PresetDefault">الملف الافتراضي</string>
+    <string name="NM_ADV_PresetDefaultDesc">إعادة كل مفتاح متقدم إلى قيمته الافتراضية.</string>
+    <string name="NM_ADV_PresetConfirm">هل تريد تطبيق هذا الملف؟ سيتم تغيير عدة مفاتيح متقدمة.</string>
+    <string name="NM_ADV_PresetApplied">تم تطبيق %1$d إعداداً</string>
+    <string name="NM_ADV_PresetNone">لم يتم العثور على إعدادات مطابقة</string>
     <string name="NM_ADV_BackupTitle">نسخ احتياطي للإعدادات المتقدمة</string>
     <string name="NM_ADV_BackupSummary">تصدير أو استعادة كل المفاتيح المتقدمة</string>
     <string name="NM_ADV_BackupDesc">انسخ جميع المفاتيح المتقدمة بصيغة JSON، ثم استعدها على هذا الجهاز أو جهاز آخر. تُضمَّن الإعدادات المتقدمة فقط.</string>
