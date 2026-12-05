@@ -100,6 +100,7 @@
     <string name="NM_ADV_ResetAll_Desc">استعادة كل خيار متقدم إلى قيمته الافتراضية</string>
     <string name="NM_ADMIN_CopyInvite">نسخ رابط الدعوة</string>
     <string name="NM_ADMIN_InviteFailed">تعذّر نسخ رابط الدعوة</string>
+    <string name="NM_ADMIN_ConfirmRightsMessage">هل تريد تطبيق هذه القيود على %1$s؟</string>
     <string name="NM_ADMIN_Title">الإدارة</string>
     <string name="NM_ADMIN_Administrators">المشرفون</string>
     <string name="NM_ADMIN_Banned">المحظورون والمقيّدون</string>

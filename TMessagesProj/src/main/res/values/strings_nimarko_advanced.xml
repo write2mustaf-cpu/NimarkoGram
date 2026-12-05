@@ -314,6 +314,7 @@
     <string name="NM_ADV_ResetAll_Desc">Restore every advanced option to its default value</string>
     <string name="NM_ADMIN_CopyInvite">Copy invite link</string>
     <string name="NM_ADMIN_InviteFailed">Could not copy the invite link</string>
+    <string name="NM_ADMIN_ConfirmRightsMessage">Apply these restrictions to %1$s?</string>
     <string name="NM_ADMIN_Title">Administration</string>
     <string name="NM_ADMIN_Administrators">Administrators</string>
     <string name="NM_ADMIN_Banned">Banned and restricted users</string>

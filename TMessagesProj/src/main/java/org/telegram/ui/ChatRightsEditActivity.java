@@ -80,6 +80,7 @@ import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Cells.UserCell2;
 import org.telegram.ui.Components.AlertsCreator;
+import app.nimarkogram.messenger.preferences.advanced.AdvancedPrefs;
 import org.telegram.ui.Components.AnimatedTextView;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.CubicBezierInterpolator;
@@ -1719,9 +1720,22 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
                 bannedRights.until_date = 0;
                 rights = 2;
             }
-            MessagesController.getInstance(currentAccount).setParticipantBannedRole(chatId, currentUser, null, bannedRights, isChannel, getFragmentForAlert(1));
-            if (delegate != null) {
-                delegate.didSetRights(rights, adminRights, bannedRights, currentRank);
+            Runnable applyRights = () -> {
+                MessagesController.getInstance(currentAccount).setParticipantBannedRole(chatId, currentUser, null, bannedRights, isChannel, getFragmentForAlert(1));
+                if (delegate != null) {
+                    delegate.didSetRights(rights, adminRights, bannedRights, currentRank);
+                }
+            };
+            boolean ban = bannedRights.view_messages;
+            String confirmKey = ban ? "admin_confirm_ban" : "admin_confirm_restrict";
+            if (rights == 1 && AdvancedPrefs.get(confirmKey, true)) {
+                AlertsCreator.showSimpleConfirmAlert(this,
+                        LocaleController.getString(ban ? R.string.NM_ADV_AdminConfirmBan : R.string.NM_ADV_AdminConfirmRestrict),
+                        LocaleController.formatString(R.string.NM_ADMIN_ConfirmRightsMessage, UserObject.getUserName(currentUser)),
+                        LocaleController.getString(ban ? R.string.Ban : R.string.Restrict),
+                        true, applyRights);
+            } else {
+                applyRights.run();
             }
         } else if (currentType == TYPE_ADD_BOT) {
             AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());

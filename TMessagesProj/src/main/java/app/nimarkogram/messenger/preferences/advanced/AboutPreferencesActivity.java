@@ -84,7 +84,7 @@ public class AboutPreferencesActivity extends BasePreferencesActivity {
                 .addButton(new RichCardButton(LocaleController.getString(R.string.NM_ABOUT_CopyEmail), R.drawable.msg_copy_solar, null,
                         () -> copy(EMAIL)))
                 .addButton(new RichCardButton(LocaleController.getString(R.string.NM_ABOUT_TelegramAction), R.drawable.msg_channel_solar,
-                        UPDATES_URL, null));
+                        TELEGRAM_URL, null));
         return data;
     }
 
