@@ -113,6 +113,9 @@
     <string name="NM_ADV_ChatsAutoVideo">تشغيل الفيديو تلقائياً</string>
     <string name="NM_ADV_ChatsSavePhotos">حفظ الصور المستلمة</string>
     <string name="NM_ADV_ChatsQuickActions">شريط الإجراءات السريعة</string>
+    <string name="NM_ADV_EnableAllConfirm">تفعيل جميع المفاتيح (%1$d) في هذا القسم؟</string>
+    <string name="NM_ADV_DisableAllConfirm">تعطيل جميع المفاتيح (%1$d) في هذا القسم؟</string>
+    <string name="NM_ADV_ResetSectionConfirm">إعادة جميع المفاتيح (%1$d) في هذا القسم إلى قيمها الافتراضية؟</string>
     <string name="NM_ADV_EnableAll">تفعيل الكل</string>
     <string name="NM_ADV_DisableAll">تعطيل الكل</string>
     <string name="NM_ADV_SummaryCount">%1$d من %2$d مفعّل</string>

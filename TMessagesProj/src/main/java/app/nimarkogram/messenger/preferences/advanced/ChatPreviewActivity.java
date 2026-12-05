@@ -2,12 +2,12 @@
 
 package app.nimarkogram.messenger.preferences.advanced;
 
+import android.content.Intent;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
@@ -51,9 +51,11 @@ public class ChatPreviewActivity extends BasePreferencesActivity {
                 .logo(R.drawable.msg_channel_solar)
                 .accent(0xff3d8bfd)
                 .addButton(new RichCardButton(LocaleController.getString(R.string.NM_ABOUT_UpdatesChannel),
-                        R.drawable.msg_channel_solar, null, () -> toast(R.string.NM_ABOUT_UpdatesChannel)).accent(true))
+                        R.drawable.msg_channel_solar, AboutPreferencesActivity.UPDATES_URL, null).accent(true))
                 .addButton(new RichCardButton(LocaleController.getString(R.string.NM_ABOUT_SupportGroup),
-                        R.drawable.msg_groups_solar, null, () -> toast(R.string.NM_ABOUT_SupportGroup))));
+                        R.drawable.msg_groups_solar, AboutPreferencesActivity.SUPPORT_URL, null))
+                .addButton(new RichCardButton(LocaleController.getString(R.string.NM_ABOUT_ShareApp),
+                        R.drawable.msg_share_solar, null, this::shareApp)));
         column.addView(card, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 10, 0, 10));
 
         items.add(UItem.asCustom(column));
@@ -79,8 +81,16 @@ public class ChatPreviewActivity extends BasePreferencesActivity {
         return view;
     }
 
-    private void toast(int textRes) {
-        Toast.makeText(getContext(), textRes, Toast.LENGTH_SHORT).show();
+    private void shareApp() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType("text/plain");
+        intent.putExtra(Intent.EXTRA_TEXT, LocaleController.getString(R.string.NM_ABOUT_ShareText)
+                + "\n\n" + AboutPreferencesActivity.UPDATES_URL);
+        getParentActivity().startActivity(Intent.createChooser(intent,
+                LocaleController.getString(R.string.NM_ABOUT_ShareApp)));
     }
 
     @Override

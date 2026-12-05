@@ -327,6 +327,9 @@
     <string name="NM_ADV_ChatsAutoVideo">Auto-play videos</string>
     <string name="NM_ADV_ChatsSavePhotos">Save received photos</string>
     <string name="NM_ADV_ChatsQuickActions">Quick action bar</string>
+    <string name="NM_ADV_EnableAllConfirm">Enable all %1$d switches in this section?</string>
+    <string name="NM_ADV_DisableAllConfirm">Disable all %1$d switches in this section?</string>
+    <string name="NM_ADV_ResetSectionConfirm">Reset all %1$d switches in this section to their default values?</string>
     <string name="NM_ADV_EnableAll">Enable all</string>
     <string name="NM_ADV_DisableAll">Disable all</string>
     <string name="NM_ADV_SummaryCount">%1$d of %2$d enabled</string>

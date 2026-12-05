@@ -6,6 +6,7 @@ import android.view.View;
 
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 
@@ -64,12 +65,7 @@ public class AdvancedSettingsActivity extends BasePreferencesActivity {
             return;
         }
         if (item.id == -100 || item.id == -101 || item.id == -102) {
-            for (AdvancedSettings.Option option : options) {
-                option.set(item.id == -100 ? option.defaultValue : item.id == -101);
-            }
-            if (listView != null && listView.adapter != null) {
-                listView.adapter.update(true);
-            }
+            confirmBulkAction(item.id);
             return;
         }
         int index = item.id - 1;
@@ -81,6 +77,29 @@ public class AdvancedSettingsActivity extends BasePreferencesActivity {
         option.set(value);
         item.checked = value;
         SettingsHelper.updateCheckState(view, value);
+    }
+
+    private void confirmBulkAction(int action) {
+        if (getParentActivity() == null || options.isEmpty()) {
+            return;
+        }
+        int titleRes = action == -101 ? R.string.NM_ADV_EnableAll
+                : action == -102 ? R.string.NM_ADV_DisableAll : R.string.NM_ADV_ResetSection;
+        int messageRes = action == -101 ? R.string.NM_ADV_EnableAllConfirm
+                : action == -102 ? R.string.NM_ADV_DisableAllConfirm : R.string.NM_ADV_ResetSectionConfirm;
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(LocaleController.getString(titleRes));
+        builder.setMessage(LocaleController.formatString(messageRes, options.size()));
+        builder.setPositiveButton(LocaleController.getString(titleRes), (dialog, which) -> {
+            for (AdvancedSettings.Option option : options) {
+                option.set(action == -100 ? option.defaultValue : action == -101);
+            }
+            if (listView != null && listView.adapter != null) {
+                listView.adapter.update(true);
+            }
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        showDialog(builder.create());
     }
 
     @Override
