@@ -89,6 +89,7 @@ import org.telegram.ui.Stories.recorder.StoryEntry;
 
 import org.telegram.ui.Wallet.GramWallet;
 import app.nimarkogram.messenger.AppConfig;
+import app.nimarkogram.messenger.preferences.advanced.AdvancedPrefs;
 import app.nimarkogram.messenger.utils.ui.SystemTextPaint;
 import app.nimarkogram.messenger.notifications.InAppNotifications;
 import app.nimarkogram.messenger.chats.filters.MessagesFilterHelper;
@@ -2034,6 +2035,12 @@ public class NotificationsController extends BaseController implements Notificat
     private String getShortStringForMessage(MessageObject messageObject, String[] userName, boolean[] preview, Boolean contentPreview) {
         if (AndroidUtilities.needShowPasscode() || SharedConfig.isWaitingForPasscodeEnter) {
             return LocaleController.getString(R.string.NotificationHiddenMessage);
+        }
+        if (!AdvancedPrefs.notificationPreview()) {
+            if (preview != null) {
+                preview[0] = false;
+            }
+            return LocaleController.getString(R.string.Message);
         }
         long dialogId = messageObject.messageOwner.dialog_id;
         long chat_id = messageObject.messageOwner.peer_id.chat_id != 0 ? messageObject.messageOwner.peer_id.chat_id : messageObject.messageOwner.peer_id.channel_id;

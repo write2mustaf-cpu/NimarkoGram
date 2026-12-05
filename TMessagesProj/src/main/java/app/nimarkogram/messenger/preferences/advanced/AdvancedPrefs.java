@@ -1,0 +1,44 @@
+/* Modifications Copyright (C) 2026 Ettacent */
+
+package app.nimarkogram.messenger.preferences.advanced;
+
+import app.nimarkogram.messenger.AppConfig;
+
+/**
+ * Read-side accessors for the advanced settings that are consumed outside the
+ * preferences UI. Keeping the keys and defaults here avoids scattering raw
+ * preference lookups across Telegram's core classes.
+ */
+public final class AdvancedPrefs {
+
+    private AdvancedPrefs() {
+    }
+
+    public static boolean get(String key, boolean def) {
+        return AppConfig.getPreferences().getBoolean(key, def);
+    }
+
+    public static boolean chatReactions() {
+        return get("chats_reactions", true);
+    }
+
+    public static boolean chatViewCounters() {
+        return get("chats_view_counters", true);
+    }
+
+    public static boolean chatEditedIndicator() {
+        return get("chats_edited_indicator", true);
+    }
+
+    public static boolean chatInlineButtons() {
+        return get("chats_inline_buttons", true);
+    }
+
+    public static boolean chatPinnedBar() {
+        return get("chats_pinned_bar", true);
+    }
+
+    public static boolean notificationPreview() {
+        return get("notif_preview", true) && !get("priv_hide_notification_text", false);
+    }
+}

@@ -268,9 +268,12 @@ public final class AdvancedSettings {
         addPref(s, "chats_inline_buttons", R.string.NM_ADV_ChatsButtons, 0, R.drawable.msg_link_2_solar, true);
         addPref(s, "chats_quote_style", R.string.NM_ADV_ChatsQuote, 0, R.drawable.ng_create_quote_solar, true);
         addPref(s, "chats_link_preview_cards", R.string.NM_ADV_ChatsLinkPreview, 0, R.drawable.msg_link_1_solar, true);
-        addPref(s, "chats_sticker_time", R.string.NM_ADV_ChatsStickerTime, 0, R.drawable.msg_sticker_solar, true);
-        addPref(s, "chats_animate_emoji", R.string.NM_ADV_ChatsAnimateEmoji, 0, R.drawable.input_smile_solar, true);
-        addPref(s, "chats_animate_stickers", R.string.NM_ADV_ChatsAnimateStickers, 0, R.drawable.msg_sticker_solar, true);
+        addApp(s, "chats_sticker_time", R.string.NM_ADV_ChatsStickerTime, 0, R.drawable.msg_sticker_solar,
+                () -> !AppConfig.hideStickerTime, AppConfig::toggleHideStickerTime);
+        addApp(s, "chats_animate_emoji", R.string.NM_ADV_ChatsAnimateEmoji, 0, R.drawable.input_smile_solar,
+                () -> !AppConfig.disablePremStickAnim, AppConfig::toggleDisablePremStickAnim);
+        addApp(s, "chats_animate_stickers", R.string.NM_ADV_ChatsAnimateStickers, 0, R.drawable.msg_sticker_solar,
+                () -> !AppConfig.disablePremStickAutoPlay, AppConfig::toggleDisablePremStickAutoPlay);
         addPref(s, "chats_round_media", R.string.NM_ADV_ChatsRoundMedia, 0, R.drawable.msg_round_file_solar, true);
         addPref(s, "chats_auto_gif", R.string.NM_ADV_ChatsAutoGif, 0, R.drawable.msg_gif_solar, true);
         addPref(s, "chats_auto_video", R.string.NM_ADV_ChatsAutoVideo, 0, R.drawable.input_video_solar, false);

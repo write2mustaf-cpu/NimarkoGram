@@ -11,6 +11,7 @@
 package org.telegram.ui;
 
 import app.nimarkogram.messenger.distribution.ClientUpdates;
+import app.nimarkogram.messenger.preferences.advanced.AdvancedPrefs;
 import app.nimarkogram.messenger.ui.MessageMenuTelegramPlus;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
@@ -35057,7 +35058,7 @@ public class ChatActivity extends BaseFragment implements
             if (pinnedMessageView == null) {
                 return;
             }
-            if (pinnedMessageObject != null) {
+            if (pinnedMessageObject != null && AdvancedPrefs.chatPinnedBar()) {
                 if (pinnedMessageView != null && pinnedMessageView.getTag() != null) {
                     pinnedMessageView.setTag(null);
                     changed = true;
