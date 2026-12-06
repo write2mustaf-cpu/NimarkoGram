@@ -15,7 +15,7 @@
 - A user-supplied fine-grained PAT was used on 2026-12-05 to push `main` and publish `v13.4.0-nimarko.3`; the managed `GITHUB_TOKEN` remains read-only.
 
 ## Release facts
-- Version code in `gradle.properties`: `APP_VERSION_CODE_OVERRIDE`; current release `75606`, name `13.4.0` (`v13.4.0-nimarko.22`).
+- Version code in `gradle.properties`: `APP_VERSION_CODE_OVERRIDE`; current release `75607`, name `13.4.0` (`v13.4.0-nimarko.23`).
 - Previous release `v13.4.0-nimarko.1` was versionCode `75585`.
 
 - **v13.4.0-nimarko.11** (build 75595, commit `26f6155f`): admin ban/restrict confirmation toggles now work; About Telegram button fixed. Release assets + local download page updated. `$GITHUB_TOKEN` (ghu_) lacks contents:write; user-supplied PAT needed for push/release.
@@ -31,3 +31,8 @@
 ## nimarko.22 (published)
 - Wired `priv_hide_online` (skip online `updateStatus`), `priv_hide_typing` (`sendTyping` false), `priv_hide_read` (skip read-receipt task), `priv_lock_background` (`autoLockIn=0` + restore).
 - Build 75606, commit `3b69d292`, release `470857393`; all assets HTTP 200.
+
+## nimarko.23 (published)
+- Server privacy wired: `priv_hide_last_seen`, `priv_block_unknown_calls`, `priv_sensitive`.
+- Login crash fixed: this fork has **no `google-services.json`**, so Firebase FPNV/push must be guarded; `FirebaseApp.initializeApp()` returns null. Never call `FirebasePhoneNumberVerification.getInstance()`/`FirebaseMessaging.getInstance()` unguarded.
+- Build 75607, commit `599c910f`, release `470870552`; assets HTTP 200.
