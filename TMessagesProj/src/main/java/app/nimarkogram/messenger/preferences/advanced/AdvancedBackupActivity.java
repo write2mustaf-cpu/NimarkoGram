@@ -6,6 +6,7 @@ import android.app.Activity;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Resources;
 import android.net.Uri;
 import android.view.View;
 import android.widget.Toast;
@@ -330,8 +331,13 @@ public class AdvancedBackupActivity extends BasePreferencesActivity {
     }
 
     private void toast(int res) {
-        if (getParentActivity() != null) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        try {
             Toast.makeText(getParentActivity(), res, Toast.LENGTH_SHORT).show();
+        } catch (Resources.NotFoundException e) {
+            Toast.makeText(getParentActivity(), "Done", Toast.LENGTH_SHORT).show();
         }
     }
 

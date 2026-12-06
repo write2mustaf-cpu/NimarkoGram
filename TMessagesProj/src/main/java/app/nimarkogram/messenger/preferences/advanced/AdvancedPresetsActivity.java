@@ -2,6 +2,7 @@
 
 package app.nimarkogram.messenger.preferences.advanced;
 
+import android.content.res.Resources;
 import android.view.View;
 import android.widget.Toast;
 
@@ -134,11 +135,15 @@ public class AdvancedPresetsActivity extends BasePreferencesActivity {
             listView.adapter.update(true);
         }
         if (getParentActivity() != null) {
-            Toast.makeText(getParentActivity(),
-                    count == 0
-                            ? LocaleController.getString(R.string.NM_ADV_PresetNone)
-                            : LocaleController.formatString(R.string.NM_ADV_PresetApplied, count),
-                    Toast.LENGTH_SHORT).show();
+            try {
+                Toast.makeText(getParentActivity(),
+                        count == 0
+                                ? LocaleController.getString(R.string.NM_ADV_PresetNone)
+                                : LocaleController.formatString(R.string.NM_ADV_PresetApplied, count),
+                        Toast.LENGTH_SHORT).show();
+            } catch (Resources.NotFoundException e) {
+                Toast.makeText(getParentActivity(), "Done", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 

@@ -322,8 +322,8 @@ public final class AdvancedSettings {
         addApp(s, "chats_animate_stickers", R.string.NM_ADV_ChatsAnimateStickers, 0, R.drawable.msg_sticker_solar,
                 () -> !AppConfig.disablePremStickAutoPlay, AppConfig::toggleDisablePremStickAutoPlay);
         addPref(s, "chats_round_media", R.string.NM_ADV_ChatsRoundMedia, 0, R.drawable.msg_round_file_solar, true);
-        addPref(s, "chats_auto_gif", R.string.NM_ADV_ChatsAutoGif, 0, R.drawable.msg_gif_solar, true);
-        addPref(s, "chats_auto_video", R.string.NM_ADV_ChatsAutoVideo, 0, R.drawable.input_video_solar, false);
+        addLite(s, "chats_auto_gif", R.string.NM_ADV_ChatsAutoGif, 0, R.drawable.msg_gif_solar, LiteMode.FLAG_AUTOPLAY_GIFS);
+        addLite(s, "chats_auto_video", R.string.NM_ADV_ChatsAutoVideo, 0, R.drawable.input_video_solar, LiteMode.FLAG_AUTOPLAY_VIDEOS);
         addPref(s, "chats_save_photos", R.string.NM_ADV_ChatsSavePhotos, 0, R.drawable.msg_photos_solar, false);
         addPref(s, "chats_quick_actions", R.string.NM_ADV_ChatsQuickActions, 0, R.drawable.msg_reactions_solar, true);
     }

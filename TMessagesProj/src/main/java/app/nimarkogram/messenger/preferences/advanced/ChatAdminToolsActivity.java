@@ -3,6 +3,7 @@
 package app.nimarkogram.messenger.preferences.advanced;
 
 import android.content.Intent;
+import android.content.res.Resources;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -216,7 +217,7 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
             return;
         }
         AndroidUtilities.addToClipboard(text);
-        Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+        toast(R.string.NM_ADMIN_Copied);
     }
 
     private void confirmResetOptions() {
@@ -289,7 +290,7 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         }
         TLRPC.InputPeer peer = getMessagesController().getInputPeer(chatId);
         if (peer == null) {
-            Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeFailed, Toast.LENGTH_SHORT).show();
+            toast(R.string.NM_ADMIN_RevokeFailed);
             return;
         }
         TLRPC.TL_messages_exportChatInvite export = new TLRPC.TL_messages_exportChatInvite();
@@ -307,14 +308,26 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
                 }
                 if (!TextUtils.isEmpty(invite.link)) {
                     AndroidUtilities.addToClipboard(invite.link);
-                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeDoneCopied, Toast.LENGTH_SHORT).show();
+                    toast(R.string.NM_ADMIN_RevokeDoneCopied);
                 } else {
-                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeDone, Toast.LENGTH_SHORT).show();
+                    toast(R.string.NM_ADMIN_RevokeDone);
                 }
             } else {
-                Toast.makeText(getParentActivity(), R.string.NM_ADMIN_RevokeFailed, Toast.LENGTH_SHORT).show();
+                toast(R.string.NM_ADMIN_RevokeFailed);
             }
         }));
+    }
+
+
+    private void toast(int res) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        try {
+            Toast.makeText(getParentActivity(), res, Toast.LENGTH_SHORT).show();
+        } catch (Resources.NotFoundException e) {
+            Toast.makeText(getParentActivity(), "Done", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void copyInviteLink() {
@@ -323,7 +336,7 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
         }
         TLRPC.InputPeer peer = getMessagesController().getInputPeer(chatId);
         if (peer == null) {
-            Toast.makeText(getParentActivity(), R.string.NM_ADMIN_InviteFailed, Toast.LENGTH_SHORT).show();
+            toast(R.string.NM_ADMIN_InviteFailed);
             return;
         }
         TLRPC.TL_messages_exportChatInvite req = new TLRPC.TL_messages_exportChatInvite();
@@ -336,11 +349,11 @@ public class ChatAdminToolsActivity extends BasePreferencesActivity {
                 String link = ((TLRPC.TL_chatInviteExported) response).link;
                 if (!TextUtils.isEmpty(link)) {
                     AndroidUtilities.addToClipboard(link);
-                    Toast.makeText(getParentActivity(), R.string.NM_ADMIN_Copied, Toast.LENGTH_SHORT).show();
+                    toast(R.string.NM_ADMIN_Copied);
                     return;
                 }
             }
-            Toast.makeText(getParentActivity(), R.string.NM_ADMIN_InviteFailed, Toast.LENGTH_SHORT).show();
+            toast(R.string.NM_ADMIN_InviteFailed);
         }));
     }
 

@@ -3,6 +3,7 @@
 package app.nimarkogram.messenger.preferences.advanced;
 
 import android.content.Intent;
+import android.content.res.Resources;
 import android.net.Uri;
 import android.view.Gravity;
 import android.widget.LinearLayout;
@@ -143,7 +144,11 @@ public class AboutPreferencesActivity extends BasePreferencesActivity {
             return;
         }
         AndroidUtilities.addToClipboard(value);
-        Toast.makeText(getContext(), R.string.NM_ABOUT_Copied, Toast.LENGTH_SHORT).show();
+        try {
+            Toast.makeText(getContext(), R.string.NM_ABOUT_Copied, Toast.LENGTH_SHORT).show();
+        } catch (Resources.NotFoundException e) {
+            Toast.makeText(getContext(), "Copied", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void shareApp() {

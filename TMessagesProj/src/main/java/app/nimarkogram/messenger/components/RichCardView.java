@@ -4,6 +4,7 @@ package app.nimarkogram.messenger.components;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Resources;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -109,9 +110,13 @@ public class RichCardView extends LinearLayout {
         descriptionView.setText(data.description);
         descriptionView.setVisibility(TextUtils.isEmpty(data.description) ? GONE : VISIBLE);
         if (data.logoRes != 0) {
-            logoView.setImageResource(data.logoRes);
-            logoView.setColorFilter(data.accentColor != 0 ? data.accentColor : Theme.getColor(Theme.key_windowBackgroundWhiteBlueIcon, resourcesProvider));
-            logoView.setVisibility(VISIBLE);
+            try {
+                logoView.setImageResource(data.logoRes);
+                logoView.setColorFilter(data.accentColor != 0 ? data.accentColor : Theme.getColor(Theme.key_windowBackgroundWhiteBlueIcon, resourcesProvider));
+                logoView.setVisibility(VISIBLE);
+            } catch (Resources.NotFoundException e) {
+                logoView.setVisibility(GONE);
+            }
         } else {
             logoView.setVisibility(GONE);
         }
@@ -138,11 +143,14 @@ public class RichCardView extends LinearLayout {
         row.setBackground(new RippleDrawable(ColorStateList.valueOf(withAlpha(color, data.accent ? 0x44 : 0x22)), buttonBackground, null));
 
         if (data.iconRes != 0) {
-            ImageView icon = new ImageView(getContext());
-            icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            icon.setImageResource(data.iconRes);
-            icon.setColorFilter(data.accent ? color : Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon, resourcesProvider));
-            row.addView(icon, LayoutHelper.createLinear(20, 20, Gravity.CENTER_VERTICAL, 0, 0, 10, 0));
+            try {
+                ImageView icon = new ImageView(getContext());
+                icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+                icon.setImageResource(data.iconRes);
+                icon.setColorFilter(data.accent ? color : Theme.getColor(Theme.key_windowBackgroundWhiteGrayIcon, resourcesProvider));
+                row.addView(icon, LayoutHelper.createLinear(20, 20, Gravity.CENTER_VERTICAL, 0, 0, 10, 0));
+            } catch (Resources.NotFoundException ignored) {
+            }
         }
 
         TextView label = new TextView(getContext());
