@@ -5,6 +5,7 @@ package app.nimarkogram.messenger.preferences.advanced;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
+import org.telegram.messenger.SaveToGallerySettingsHelper;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 
@@ -217,6 +218,36 @@ public final class AdvancedSettings {
                 value -> LiteMode.toggleFlag(flag, value));
     }
 
+    private static boolean savePhotosEnabled() {
+        final int[] types = {
+                SharedConfig.SAVE_TO_GALLERY_FLAG_PEER,
+                SharedConfig.SAVE_TO_GALLERY_FLAG_GROUP,
+                SharedConfig.SAVE_TO_GALLERY_FLAG_CHANNELS
+        };
+        for (int type : types) {
+            SaveToGallerySettingsHelper.Settings settings = SaveToGallerySettingsHelper.getSettings(type);
+            if (settings == null || !settings.savePhoto) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void setSavePhotos(boolean value) {
+        final int[] types = {
+                SharedConfig.SAVE_TO_GALLERY_FLAG_PEER,
+                SharedConfig.SAVE_TO_GALLERY_FLAG_GROUP,
+                SharedConfig.SAVE_TO_GALLERY_FLAG_CHANNELS
+        };
+        for (int type : types) {
+            SaveToGallerySettingsHelper.Settings settings = SaveToGallerySettingsHelper.getSettings(type);
+            if (settings != null) {
+                settings.savePhoto = value;
+                SaveToGallerySettingsHelper.saveSettings(type);
+            }
+        }
+    }
+
     private static void registerAccount() {
         Section s = Section.ACCOUNT;
         addPref(s, "acc_confirm_logout", R.string.NM_ADV_AccConfirmLogout, R.string.NM_ADV_AccConfirmLogout_Desc, R.drawable.msg_secret_solar, true);
@@ -324,7 +355,8 @@ public final class AdvancedSettings {
         addPref(s, "chats_round_media", R.string.NM_ADV_ChatsRoundMedia, 0, R.drawable.msg_round_file_solar, true);
         addLite(s, "chats_auto_gif", R.string.NM_ADV_ChatsAutoGif, 0, R.drawable.msg_gif_solar, LiteMode.FLAG_AUTOPLAY_GIFS);
         addLite(s, "chats_auto_video", R.string.NM_ADV_ChatsAutoVideo, 0, R.drawable.input_video_solar, LiteMode.FLAG_AUTOPLAY_VIDEOS);
-        addPref(s, "chats_save_photos", R.string.NM_ADV_ChatsSavePhotos, 0, R.drawable.msg_photos_solar, false);
+        add(s, "chats_save_photos", R.string.NM_ADV_ChatsSavePhotos, 0, R.drawable.msg_photos_solar,
+                snapshotDefault("chats_save_photos", false), AdvancedSettings::savePhotosEnabled, AdvancedSettings::setSavePhotos);
         addPref(s, "chats_quick_actions", R.string.NM_ADV_ChatsQuickActions, 0, R.drawable.msg_reactions_solar, true);
     }
 

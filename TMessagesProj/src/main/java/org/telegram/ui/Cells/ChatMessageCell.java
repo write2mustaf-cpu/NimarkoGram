@@ -7729,7 +7729,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 forwardedNameLayout[1] = null;
                 drawName = false;
             } else if (messageObject.type == MessageObject.TYPE_TEXT || messageObject.type == MessageObject.TYPE_ARTICLE || messageObject.type == MessageObject.TYPE_STORY_MENTION || messageObject.isGiveawayOrGiveawayResults() || messageObject.isSponsored()) {
-                drawForwardedName = !isRepliesChat;
+                drawForwardedName = !isRepliesChat && AdvancedPrefs.chatForwardHeader();
                 int maxWidth;
                 boolean measuredReactions = false;
 
@@ -9205,7 +9205,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 ensureContact().visible = true;
 
                 drawName = isSavedChat && !messageObject.isOutOwner() && (messageObject.getSavedDialogId() < 0 || messageObject.getSavedDialogId() == UserObject.ANONYMOUS) || messageObject.isFromGroup() && messageObject.isSupergroup() || messageObject.isImportedForward() && messageObject.messageOwner.fwd_from.from_id == null;
-                drawForwardedName = !isRepliesChat;
+                drawForwardedName = !isRepliesChat && AdvancedPrefs.chatForwardHeader();
                 drawPhotoImage = true;
                 photoImage.setRoundRadius(dp(22));
                 canChangeRadius = false;
@@ -9316,7 +9316,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 poll.setMessageContentIfPoll(messageObject, messageIdChanged);
             } else if (messageObject.type == MessageObject.TYPE_PAID_MEDIA) {
                 drawName = isSavedChat && !messageObject.isOutOwner() && (messageObject.getSavedDialogId() < 0 || messageObject.getSavedDialogId() == UserObject.ANONYMOUS) || (messageObject.isFromGroup() && messageObject.isSupergroup() || hasCompactNameAvatar() || messageObject.isImportedForward() && messageObject.messageOwner.fwd_from.from_id == null) && (currentPosition == null || (currentPosition.flags & MessageObject.POSITION_FLAG_TOP) != 0);
-                drawForwardedName = !isRepliesChat;
+                drawForwardedName = !isRepliesChat && AdvancedPrefs.chatForwardHeader();
 
                 if (groupMedia == null) {
                     groupMedia = new GroupMedia(this);
@@ -9457,7 +9457,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 groupMedia.x = x;
                 groupMedia.y = y + namesOffset + additionalTop;
             } else {
-                drawForwardedName = (messageObject.messageOwner.fwd_from != null && !(messageObject.isAnyKindOfSticker() && messageObject.isDice())) || messageObject.type == MessageObject.TYPE_STORY;
+                drawForwardedName = AdvancedPrefs.chatForwardHeader() && ((messageObject.messageOwner.fwd_from != null && !(messageObject.isAnyKindOfSticker() && messageObject.isDice())) || messageObject.type == MessageObject.TYPE_STORY);
                 if (!messageObject.isAnyKindOfSticker() && messageObject.type != MessageObject.TYPE_ROUND_VIDEO) {
                     drawName = (isSavedChat && !messageObject.isOutOwner() && (messageObject.getSavedDialogId() < 0 || messageObject.getSavedDialogId() == UserObject.ANONYMOUS) || messageObject.isFromGroup() && messageObject.isSupergroup() || hasCompactNameAvatar() || messageObject.isRepostPreview || messageObject.isImportedForward() && messageObject.messageOwner.fwd_from.from_id == null || isSideMenuEnabled && !messageObject.isOutOwner() && (isMonoForum && isAllChats || isForum)) && (currentPosition == null || (currentPosition.flags & MessageObject.POSITION_FLAG_TOP) != 0);
                 }

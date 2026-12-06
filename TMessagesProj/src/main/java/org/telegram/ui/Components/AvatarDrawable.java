@@ -42,11 +42,14 @@ import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
 
+import app.nimarkogram.messenger.preferences.advanced.AdvancedPrefs;
 import app.nimarkogram.messenger.utils.ui.SystemTextPaint;
 import org.telegram.ui.ActionBar.ThemeBind;
 import java.util.ArrayList;
 
 public class AvatarDrawable extends Drawable {
+
+    private static final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private TextPaint namePaint;
     private boolean hasGradient;
@@ -667,6 +670,19 @@ public class AvatarDrawable extends Drawable {
             }
             if (rotate45Background) {
                 canvas.restore();
+            }
+            if (avatarType == AVATAR_TYPE_NORMAL && AdvancedPrefs.chatAvatarRing()) {
+                ringPaint.setStyle(Paint.Style.STROKE);
+                ringPaint.setStrokeWidth(Math.max(1f, size * 0.035f));
+                ringPaint.setColor(ColorUtils.setAlphaComponent(getThemedColor(Theme.key_chats_actionBackground), alpha));
+                final float inset = ringPaint.getStrokeWidth() / 2f + size * 0.01f;
+                if (roundRadius > 0) {
+                    final float r = Math.max(0, roundRadius - inset);
+                    canvas.drawRoundRect(inset, inset, size - inset, size - inset, r, r, ringPaint);
+                } else {
+                    final int avc = Math.max(0, app.nimarkogram.messenger.AppConfig.getAvatarCorners(size, true) - (int) inset);
+                    canvas.drawRoundRect(inset, inset, size - inset, size - inset, avc, avc, ringPaint);
+                }
             }
         }
 
