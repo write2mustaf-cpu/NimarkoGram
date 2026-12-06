@@ -3,8 +3,10 @@
 package app.nimarkogram.messenger.preferences.advanced;
 
 import org.telegram.messenger.LiteMode;
+import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.UserConfig;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -165,6 +167,12 @@ public final class AdvancedSettings {
                         org.telegram.ui.LaunchActivity.invalidateNimarkoSecureFlag();
                     } catch (Throwable ignored) {
                     }
+                } else if ("priv_hide_last_seen".equals(key)) {
+                    AdvancedPrivacy.applyLastSeen(value);
+                } else if ("priv_block_unknown_calls".equals(key)) {
+                    AdvancedPrivacy.applyUnknownCalls(value);
+                } else if ("priv_sensitive".equals(key)) {
+                    MessagesController.getInstance(UserConfig.selectedAccount).setContentSettings(!value);
                 } else if ("priv_lock_background".equals(key)) {
                     if (value) {
                         int previous = SharedConfig.autoLockIn;

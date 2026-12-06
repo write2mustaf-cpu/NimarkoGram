@@ -1821,7 +1821,11 @@ public class PushListenerController {
             Utilities.globalQueue.postRunnable(() -> {
                 try {
                     SharedConfig.pushStringGetTimeStart = SystemClock.elapsedRealtime();
-                    FirebaseApp.initializeApp(ApplicationLoader.applicationContext);
+                    if (FirebaseApp.initializeApp(ApplicationLoader.applicationContext) == null) {
+                        SharedConfig.pushStringStatus = "__FIREBASE_FAILED__";
+                        PushListenerController.sendRegistrationToServer(getPushType(), null);
+                        return;
+                    }
                     FirebaseMessaging.getInstance().getToken()
                             .addOnCompleteListener(task -> {
                                 SharedConfig.pushStringGetTimeEnd = SystemClock.elapsedRealtime();

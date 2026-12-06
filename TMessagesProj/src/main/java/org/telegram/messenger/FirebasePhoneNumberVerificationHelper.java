@@ -30,6 +30,7 @@ import androidx.credentials.exceptions.NoCredentialException;
 import com.google.android.gms.tasks.CancellationToken;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.TaskCompletionSource;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.pnv.FirebasePhoneNumberVerification;
 import com.google.firebase.pnv.VerificationSupportResult;
 
@@ -50,7 +51,14 @@ public class FirebasePhoneNumberVerificationHelper {
 
     private static FirebasePhoneNumberVerification getFpnvInstance() {
         if (instance == null) {
-            instance = FirebasePhoneNumberVerification.getInstance();
+            try {
+                if (FirebaseApp.getApps(ApplicationLoader.applicationContext).isEmpty()) {
+                    FirebaseApp.initializeApp(ApplicationLoader.applicationContext);
+                }
+                instance = FirebasePhoneNumberVerification.getInstance();
+            } catch (Throwable t) {
+                FileLog.e(t);
+            }
         }
         return instance;
     }
@@ -158,7 +166,12 @@ public class FirebasePhoneNumberVerificationHelper {
             return;
         }
 
-        getFpnvInstance().getVerificationSupportInfo()
+        final FirebasePhoneNumberVerification fpnv = getFpnvInstance();
+        if (fpnv == null) {
+            callback.run(Collections.emptyList());
+            return;
+        }
+        fpnv.getVerificationSupportInfo()
             .addOnSuccessListener(AndroidUtilities::runOnUIThread, results -> {
                 final ArrayList<VerificationSupportResult> supportedResults = new ArrayList<>();
                 for (VerificationSupportResult result : results) {
