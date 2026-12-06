@@ -134,9 +134,11 @@ android {
 
             // The normal standalone artifact remains plugins-friendly. Passing
             // -PngCompactStandalone enables an isolated, measurable experiment
-            // with app-level R8 and resource shrinking; it is never implicit.
+            // with app-level R8. Resource shrinking stays off: it removed
+            // code-only strings (for example NM_ADMIN_Copied) and crashed the
+            // admin tools with Resources$NotFoundException.
             minifyEnabled nimarkoCompactStandalone
-            shrinkResources = nimarkoCompactStandalone
+            shrinkResources = false
             multiDexEnabled = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), '../TMessagesProj/proguard-rules.pro'
             ndk.debugSymbolLevel = 'FULL'
