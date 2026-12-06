@@ -165,6 +165,18 @@ public final class AdvancedSettings {
                         org.telegram.ui.LaunchActivity.invalidateNimarkoSecureFlag();
                     } catch (Throwable ignored) {
                     }
+                } else if ("priv_lock_background".equals(key)) {
+                    if (value) {
+                        int previous = SharedConfig.autoLockIn;
+                        if (previous != 0) {
+                            AppConfig.getEditor().putInt("nimarko_previous_auto_lock_in", previous).apply();
+                        }
+                        SharedConfig.autoLockIn = 0;
+                    } else {
+                        int previous = AppConfig.getPreferences().getInt("nimarko_previous_auto_lock_in", 60 * 60);
+                        SharedConfig.autoLockIn = previous > 0 ? previous : 60 * 60;
+                    }
+                    SharedConfig.saveConfig();
                 }
             }
         }));
